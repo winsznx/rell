@@ -3,13 +3,25 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { NotFoundError, SourceUnavailableError } from "@rell/hedera";
 import { checkAccount } from "./check.ts";
+import type { DecisionModel } from "@rell/agents";
+import type { Audit } from "./audit.ts";
+import { type SessionOwner, registerAuth } from "./auth.ts";
+import { registerDecisions } from "./decisions.ts";
+import { registerSteps } from "./executor.ts";
 import type { Config } from "./config.ts";
 import { ACCOUNT_ID, RateLimiter, apiError, clientIp, parseNetwork } from "./http.ts";
 import type { Store } from "./store.ts";
 
-export type AppEnv = { Variables: { requestId: string } };
+export type AppEnv = { Variables: { requestId: string; owner: SessionOwner } };
 
-export function createApp(config: Config, store: Store): Hono<AppEnv> {
+export interface AppDeps {
+  config: Config;
+  store: Store;
+  audit: Audit;
+  model: DecisionModel;
+}
+
+export function createApp({ config, store, audit, model }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   const checkLimiter = new RateLimiter(20, 60_000);
 
@@ -39,6 +51,10 @@ export function createApp(config: Config, store: Store): Hono<AppEnv> {
       throw error;
     }
   });
+
+  registerAuth(app, config, store);
+  registerDecisions(app, { config, store, audit, model });
+  registerSteps(app, { config, store, audit, model });
 
   app.onError((error, c) => {
     console.error(JSON.stringify({ level: "error", requestId: c.get("requestId"), message: error.message, stack: error.stack }));

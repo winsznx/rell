@@ -20,6 +20,10 @@ export interface Config {
   checker: { accountId: string; key: string } | null;
   /** PRD 22: disables building transactions, leaves the read-only check working. */
   killSwitch: boolean;
+  /** Secure cookies everywhere except plain-http local development. */
+  cookieSecure: boolean;
+  /** Node every owner transaction is frozen for. */
+  nodeAccountId: string;
 }
 
 function optional(name: string): string | null {
@@ -53,5 +57,7 @@ export function loadConfig(): Config {
     scout: scoutId && scoutKey ? { accountId: scoutId, key: scoutKey } : null,
     checker: checkerId && checkerKey ? { accountId: checkerId, key: checkerKey } : null,
     killSwitch: optional("KILL_SWITCH") === "1",
+    cookieSecure: optional("COOKIE_INSECURE") !== "1",
+    nodeAccountId: optional("NODE_ACCOUNT_ID") ?? "0.0.3",
   };
 }
