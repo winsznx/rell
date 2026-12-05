@@ -49,7 +49,10 @@ export interface CheckOptions {
   limits?: OwnerLimits;
   spendLedger?: readonly SpendEntry[];
   committedTinybar?: bigint;
-  /** True only for a testnet account that proved ownership with a single key. */
+  /**
+   * Whether code-allowed options are listed. Defaults to true on testnet for single-key accounts.
+   * Listing an option never lets anyone sign: approval still needs a verified owner session.
+   */
   executable?: boolean;
   now?: number;
 }
@@ -187,7 +190,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
   }
 
   const keyType = keyTypeOf(account);
-  const executable = (options.executable ?? false) && network === "testnet" && (keyType === "ED25519" || keyType === "ECDSA_SECP256K1");
+  const executable = (options.executable ?? true) && network === "testnet" && (keyType === "ED25519" || keyType === "ECDSA_SECP256K1");
   const sinceS = Math.floor(now / 1000) - 90 * DAY_S;
 
   const [pending, cryptoAllowances, tokenAllowances, nftAllowances, listings, transactions, nodes, nativeRatePct, feeMedians] = await Promise.all([
@@ -400,13 +403,15 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
         refusal: idle.refusal,
         candidates: executable ? idle.candidates : [],
         codeReason: noNode
-          ? `Every ${network} node is at its stake limit or declines rewards, so staking would earn nothing today.`
+          ? `Every ${network} node is full or declines rewards. Staking would earn nothing.`
           : outflow > 0n
           ? `You sent up to ${hbarText(outflow)} HBAR at once this month, so I keep one and a half times that.`
           : `Native staking keeps every HBAR in your account and pays about ${nativeRateText}% a year.`,
         inputs,
         risk: ["Rewards start after a full day staked."],
-        data,
+        data: idleTinybar > 0n
+          ? data
+          : { kind: "native_stake", stakedNodeId: account.staked_node_id, reason: idle.staking.reason ?? "not_staking", proposedNodeId: idle.staking.proposedNodeId, nativeRatePct: nativeRateText },
       });
     }
   }

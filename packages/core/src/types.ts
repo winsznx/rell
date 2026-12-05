@@ -127,7 +127,8 @@ export interface NativeStakeData {
   kind: "native_stake";
   stakedNodeId: number | null;
   reason: "not_staking" | "node_declines_rewards" | "node_unlisted";
-  proposedNodeId: number;
+  /** Null when no node qualifies under AC7.2, for example every node at its stake limit. */
+  proposedNodeId: number | null;
   nativeRatePct: string;
 }
 
