@@ -1,5 +1,5 @@
 import { PrivateKey } from "@hiero-ledger/sdk";
-import type { AuthChallenge, BuiltStep, DecisionsResponse, ScanResponse, StepResult } from "@rell/core";
+import type { AuthChallenge, BuiltStep, DecisionsResponse, LimitsChallenge, LimitsResponse, OwnerLimits, ScanResponse, StepResult } from "@rell/core";
 import { signMessageLikeWallet, signTransactionLikeWallet } from "@rell/hedera";
 import { verifyTransactionBytes, planFor, type VerifyContext } from "@rell/verify";
 import { requireEnv } from "../feasibility/lib.ts";
@@ -11,6 +11,7 @@ import { requireEnv } from "../feasibility/lib.ts";
  *   pnpm exec tsx ops/drive.ts scan
  *   pnpm exec tsx ops/drive.ts choose <decisionId> <candidateId>
  *   pnpm exec tsx ops/drive.ts approve <decisionId>
+ *   pnpm exec tsx ops/drive.ts limits <perActionHbar> <perDayHbar> <keepHbar> <maxMoveBps> <maxShortfallBps>
  */
 const API = process.env.RELL_API ?? "http://localhost:8787";
 const owner = requireEnv("DEMO_OWNER_ACCOUNT_ID");
@@ -76,7 +77,15 @@ async function main(): Promise<void> {
   else if (command === "list") summarize(await call<DecisionsResponse>("GET", "/api/decisions"));
   else if (command === "choose" && a && b) summarize(await call<DecisionsResponse>("POST", `/api/decisions/${a}/choice`, { candidateId: b }));
   else if (command === "approve" && a) await approve(a);
-  else throw new Error("Usage: drive.ts scan | list | choose <decisionId> <candidateId> | approve <decisionId>");
+  else if (command === "limits" && process.argv.length >= 8) {
+    const [perAction, perDay, keep, impact, slip] = process.argv.slice(3);
+    const hbar = (v: string | undefined): string => (BigInt(v ?? "0") * 100_000_000n).toString();
+    const limits: OwnerLimits = { perActionTinybar: hbar(perAction), perDayTinybar: hbar(perDay), reserveFloorTinybar: hbar(keep), maxImpactBps: Number(impact), slippageBps: Number(slip) };
+    const challenge = await call<LimitsChallenge>("POST", "/api/limits/challenge", limits);
+    const saved = await call<LimitsResponse>("PUT", "/api/limits", { challengeId: challenge.challengeId, limits, signatureMap: signMessageLikeWallet(challenge.message, key) });
+    console.log(`limits saved ${saved.updatedAt}\n${saved.signedMessage}`);
+  }
+  else throw new Error("Usage: drive.ts scan | list | choose <decisionId> <candidateId> | approve <decisionId> | limits <perAction> <perDay> <keep> <moveBps> <shortfallBps>");
 }
 
 main().catch((error: unknown) => {
