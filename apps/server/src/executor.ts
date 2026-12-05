@@ -92,7 +92,7 @@ async function waitForRecord(mirror: MirrorClient, txId: string, timeoutMs = 60_
   return null;
 }
 
-function receivedFrom(record: MirrorTransaction, expectation: StepExpectation, owner: string): Step["received"] {
+function receivedFrom(record: MirrorTransaction, expectation: StepExpectation, owner: string, tokenDecimals: number): Step["received"] {
   if (expectation.kind === "swap") {
     const own = record.transfers.find((t) => t.account === owner);
     const net = BigInt(own?.amount ?? 0);
@@ -102,7 +102,7 @@ function receivedFrom(record: MirrorTransaction, expectation: StepExpectation, o
   if (expectation.kind === "claim") {
     const first = expectation.airdrops[0];
     const moved = (record.token_transfers ?? []).filter((t) => t.account === owner && t.token_id === first?.tokenId).reduce((sum, t) => sum + BigInt(t.amount), 0n);
-    return { amount: moved.toString(), unit: "token", tokenId: first?.tokenId ?? null, decimals: 0 };
+    return { amount: moved.toString(), unit: "token", tokenId: first?.tokenId ?? null, decimals: tokenDecimals };
   }
   return null;
 }
@@ -278,7 +278,8 @@ export async function settle(deps: DecisionDeps, owner: SessionOwner, stepId: st
     await deps.store.db.update(spendLedger).set({ reversedAt: new Date() }).where(eq(spendLedger.stepId, step.id));
   }
 
-  const received = record && expectation && record.result === "SUCCESS" ? receivedFrom(record, expectation, owner.accountId) : null;
+  const tokenDecimals = finding.data.kind === "airdrop" ? finding.data.token.decimals : 0;
+  const received = record && expectation && record.result === "SUCCESS" ? receivedFrom(record, expectation, owner.accountId, tokenDecimals) : null;
   const result = { ...stamp(step, stepState), ...(received ? { received } : {}) };
   await deps.store.db.update(stepsTable).set({ state: stepState, result, feeCharged: record ? String(record.charged_tx_fee) : null, errorCode: record && record.result !== "SUCCESS" ? record.result : null }).where(eq(stepsTable.id, step.id));
   await deps.store.db.update(decisions).set({ state: decisionState }).where(eq(decisions.id, row.id));
