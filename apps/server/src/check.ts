@@ -39,6 +39,7 @@ import {
   registryFor,
   sampleFeeMedians,
   saucerswapTokens,
+  secondPriceDiffBps,
   v1PoolAgainstHbar,
 } from "@rell/hedera";
 
@@ -222,6 +223,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
     }
     const pool = group.isNft ? null : await sources.run("pools", null, () => v1PoolAgainstHbar(network, group.tokenId));
     const quote = pool && !group.isNft ? await sources.run("quotes", null as bigint | null, () => quoteV1(mirror, group.amount, [group.tokenId, registry.whbarToken])) : null;
+    const secondDiff = quote !== null && !group.isNft ? await sources.run("quotes", null as number | null, () => secondPriceDiffBps(mirror, network, group.tokenId, group.amount, facts.decimals, quote)) : null;
     const evaluation = evaluateAirdrop({
       network,
       token: facts,
@@ -231,7 +233,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
       listed: listing !== undefined,
       pool,
       quoteTinybar: quote?.toString() ?? null,
-      secondPriceDiffBps: null,
+      secondPriceDiffBps: secondDiff,
       reviewedTokens,
       fees,
       limits,
@@ -245,6 +247,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
     ];
     if (pool) inputs.push(sourced("Pool HBAR side", hbarText(pool.reserveHbarTinybar), "HBAR", "saucerswap_api", network, readAt));
     if (quote !== null) inputs.push(sourced("Router quote for the full amount", hbarText(quote), "HBAR", "saucerswap_router", network, readAt));
+    if (secondDiff !== null) inputs.push(sourced("Gap to GeckoTerminal price", formatBps(secondDiff), "%", "geckoterminal", network, readAt));
     if (evaluation.priceImpactBps !== null) inputs.push(sourced("Price move from selling", formatBps(evaluation.priceImpactBps), "%", "saucerswap_router", network, readAt));
     inputs.push(sourced("Fees to claim, approve and sell", hbarText(fees.claim + fees.approve + fees.swapTokenToHbar), "HBAR", "mirror_node", network, readAt));
     const risk: string[] = [];
@@ -279,7 +282,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
         pool,
         quoteTinybar: quote?.toString() ?? null,
         priceImpactBps: evaluation.priceImpactBps,
-        secondPriceDiffBps: null,
+        secondPriceDiffBps: secondDiff,
       },
     });
   }
