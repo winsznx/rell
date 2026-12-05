@@ -65,6 +65,9 @@ importers:
       '@rell/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@rell/verify':
+        specifier: workspace:*
+        version: link:../../packages/verify
       '@reown/appkit':
         specifier: ^2.0.0
         version: 2.0.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(@types/react@19.3.3)(debug@4.4.1)(ethers@6.17.0)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.2.0(react@19.3.1))(zod@4.6.7)
@@ -145,6 +148,22 @@ importers:
       '@rell/core':
         specifier: workspace:*
         version: link:../core
+      '@rell/verify':
+        specifier: workspace:*
+        version: link:../verify
+      ethers:
+        specifier: ^6.17.0
+        version: 6.17.0
+
+  packages/verify:
+    dependencies:
+      '@rell/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
       ethers:
         specifier: ^6.17.0
         version: 6.17.0

@@ -12,6 +12,7 @@
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
     "@rell/core": "workspace:*",
+    "@rell/verify": "workspace:*",
     "ethers": "^6.17.0"
   }
 }

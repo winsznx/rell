@@ -1,0 +1,23 @@
+{
+  "name": "@rell/verify",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@hiero-ledger/sdk": ">=2.79.0 <3",
+    "ethers": "^6.13.5"
+  },
+  "dependencies": {
+    "@rell/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "ethers": "^6.17.0"
+  }
+}
