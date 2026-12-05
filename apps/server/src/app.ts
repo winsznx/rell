@@ -8,6 +8,8 @@ import type { Audit } from "./audit.ts";
 import { type SessionOwner, registerAuth } from "./auth.ts";
 import { registerDecisions } from "./decisions.ts";
 import { registerSteps } from "./executor.ts";
+import { registerOwnerRoutes } from "./owner-routes.ts";
+import { registerPublic } from "./public-routes.ts";
 import type { Config } from "./config.ts";
 import { ACCOUNT_ID, RateLimiter, apiError, clientIp, parseNetwork } from "./http.ts";
 import type { Store } from "./store.ts";
@@ -29,7 +31,7 @@ export function createApp({ config, store, audit, model }: AppDeps): Hono<AppEnv
     c.set("requestId", randomUUID());
     await next();
   });
-  app.use("/api/*", cors({ origin: config.webOrigins, credentials: true, allowMethods: ["GET", "POST", "PUT", "OPTIONS"] }));
+  app.use("/api/*", cors({ origin: config.webOrigins, credentials: true, allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }));
 
   app.get("/healthz", (c) => c.json({ ok: true, network: config.network, at: new Date().toISOString() }));
 
@@ -55,6 +57,8 @@ export function createApp({ config, store, audit, model }: AppDeps): Hono<AppEnv
   registerAuth(app, config, store);
   registerDecisions(app, { config, store, audit, model });
   registerSteps(app, { config, store, audit, model });
+  registerOwnerRoutes(app, { config, store, audit, model });
+  registerPublic(app, config, store);
 
   app.onError((error, c) => {
     console.error(JSON.stringify({ level: "error", requestId: c.get("requestId"), message: error.message, stack: error.stack }));
