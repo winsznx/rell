@@ -2,7 +2,7 @@
 
 Rell checks your Hedera account, picks what's worth doing, and does it once you approve.
 
-Pending airdrops, spare HBAR and open approvals. One agent proposes, a second can veto,
+Pending airdrops and open approvals. One agent proposes, a second can veto,
 code holds the limits, you sign, and every decision and refusal lands on the Hedera
 Consensus Service. Rell never holds your key.
 
@@ -24,7 +24,7 @@ Rell looks at three kinds of findings.
 | Finding | What Rell can do on testnet |
 |---|---|
 | Pending token airdrops (HIP-904) | Claim and sell on SaucerSwap V1 for HBAR, claim and keep a reviewed token, or leave it |
-| Idle HBAR | Keep it, or stake the account natively when a node can take the stake |
+| Idle HBAR | Shown with its reason. Rell never offers an action that earns nothing, and no testnet node pays for more stake today |
 | Live HBAR, token and NFT allowances | Keep, or revoke |
 
 The loop:

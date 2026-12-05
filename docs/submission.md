@@ -8,7 +8,7 @@ Rell
 
 ## One line
 
-Rell checks your Hedera account for money sitting idle or exposed, decides what is worth doing, and does it once you approve.
+Rell checks your Hedera account for airdrops worth claiming and approvals left open, decides what is worth doing, and does it once you approve.
 
 ## Description
 
