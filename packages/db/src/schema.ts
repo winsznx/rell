@@ -194,3 +194,17 @@ export const healthChecks = pgTable("health_checks", {
   detail: text("detail"),
   at: at("at").notNull().defaultNow(),
 }, (t) => [index("health_checks_dependency_at").on(t.dependency, t.at)]);
+
+/** Every model call with its usage and cost; also the cache for identical inputs. */
+export const modelCalls = pgTable("model_calls", {
+  id: text("id").primaryKey(),
+  role: text("role").notNull(),
+  model: text("model").notNull(),
+  inputHash: text("input_hash").notNull(),
+  output: jsonb("output").notNull(),
+  inputTokens: integer("input_tokens").notNull(),
+  cachedInputTokens: integer("cached_input_tokens").notNull(),
+  outputTokens: integer("output_tokens").notNull(),
+  costUsd: numeric("cost_usd", { precision: 14, scale: 8 }).notNull(),
+  at: at("at").notNull().defaultNow(),
+}, (t) => [index("model_calls_lookup").on(t.role, t.model, t.inputHash), index("model_calls_at").on(t.at)]);

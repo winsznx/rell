@@ -119,6 +119,27 @@ export function withinTolerance(before: Record<string, string>, after: Record<st
   return true;
 }
 
+/**
+ * Findings whose allowed options and numbers match an open model decision within tolerance.
+ * They keep that decision and are not sent to the model again (owner's spend rule).
+ */
+export function unchangedFindings(current: readonly Finding[], open: readonly DecisionRow[]): Set<string> {
+  const out = new Set<string>();
+  for (const finding of current) {
+    if (finding.candidates.length < 2) continue;
+    const previous = open.find((d) => d.findingId === finding.id && (d.state === "proposed" || d.state === "vetoed"));
+    if (!previous) continue;
+    const before = (previous.finding as Finding).candidates;
+    if (before.length !== finding.candidates.length) continue;
+    const same = finding.candidates.every((c) => {
+      const old = before.find((b) => b.id === c.id);
+      return old !== undefined && withinTolerance(old.params, c.params);
+    });
+    if (same) out.add(finding.id);
+  }
+  return out;
+}
+
 export interface DecisionDeps {
   config: Config;
   store: Store;
@@ -144,7 +165,16 @@ export async function runScan(deps: DecisionDeps, owner: SessionOwner): Promise<
   const acct = hashAccount(owner.accountId, owner.acctSalt);
 
   const open = await store.db.select().from(decisions).where(and(eq(decisions.ownerId, owner.ownerId), inArray(decisions.state, [...OPEN_STATES, "refused", "vetoed", "held"])));
-  const decided: DecideResult = await decide(result.findings, model, { scoutModel: config.scoutModel, checkerModel: config.checkerModel });
+  const unchanged = unchangedFindings(result.findings, open);
+  for (const id of unchanged) {
+    const previous = open.find((d) => d.findingId === id && d.state === "proposed");
+    if (previous) await store.db.update(decisions).set({ expiresAt: new Date(Date.now() + PROPOSAL_TTL_MINUTES * 60_000) }).where(eq(decisions.id, previous.id));
+  }
+  const decided: DecideResult = await decide(
+    result.findings.filter((f) => !unchanged.has(f.id)),
+    model,
+    { scoutModel: config.scoutModel, checkerModel: config.checkerModel },
+  );
 
   for (const finding of result.findings) {
     await store.db

@@ -70,6 +70,9 @@ interface ModelFinding {
   candidates: { candidateId: string; action: Candidate["code"]; params: Record<string, string>; feesHbar: string }[];
 }
 
+/** Only the numbers a choice depends on reach the model; IDs, pools and sender lists stay in code. */
+const MODEL_PARAMS = new Set(["amountIn", "amountOutMin", "quoteTinybar", "nodeId"]);
+
 export function modelInputFor(finding: Finding): ModelFinding {
   const sorted = [...finding.candidates].sort((a, b) => a.safetyRank - b.safetyRank);
   return {
@@ -81,7 +84,7 @@ export function modelInputFor(finding: Finding): ModelFinding {
     candidates: sorted.map((c) => ({
       candidateId: c.id,
       action: c.code,
-      params: c.params,
+      params: Object.fromEntries(Object.entries(c.params).filter(([key]) => MODEL_PARAMS.has(key))),
       feesHbar: formatHbar(BigInt(c.feeTinybar), "exact"),
     })),
   };

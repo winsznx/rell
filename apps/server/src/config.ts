@@ -15,6 +15,8 @@ export interface Config {
   modelApiKey: string | null;
   scoutModel: string;
   checkerModel: string;
+  modelDailyCalls: number;
+  modelDailyCostUsd: number;
   hcsTopicId: string | null;
   scout: { accountId: string; key: string } | null;
   checker: { accountId: string; key: string } | null;
@@ -50,9 +52,11 @@ export function loadConfig(): Config {
     databaseUrl: required("DATABASE_URL"),
     webOrigins: (optional("WEB_ORIGINS") ?? "http://localhost:3000").split(",").map((s) => s.trim()),
     sessionSecret: optional("SESSION_SECRET") ?? "",
-    modelApiKey: optional("MODEL_API_KEY"),
-    scoutModel: optional("SCOUT_MODEL") ?? "claude-opus-5-5",
-    checkerModel: optional("CHECKER_MODEL") ?? "claude-sonnet-5-5",
+    modelApiKey: optional("OPENAI_API_KEY"),
+    scoutModel: optional("SCOUT_MODEL") ?? "gpt-6-luna",
+    checkerModel: optional("CHECKER_MODEL") ?? "gpt-6-luna",
+    modelDailyCalls: Number(optional("MODEL_DAILY_CALL_LIMIT") ?? 300),
+    modelDailyCostUsd: Number(optional("MODEL_DAILY_COST_LIMIT_USD") ?? 0.5),
     hcsTopicId: optional("HCS_TOPIC_ID"),
     scout: scoutId && scoutKey ? { accountId: scoutId, key: scoutKey } : null,
     checker: checkerId && checkerKey ? { accountId: checkerId, key: checkerKey } : null,
