@@ -1,5 +1,6 @@
 # Rell backend on a shared host: its own project, network and volume; no host ports.
 # The API joins the host's existing Caddy network (compose_default) as "rell-api" for HTTPS.
+# That network has other projects' "db" services, so Rell's database is always addressed as "rell-db".
 name: rell
 
 services:
@@ -9,6 +10,9 @@ services:
     env_file: .env.db
     volumes:
       - db:/var/lib/postgresql/data
+    networks:
+      default:
+        aliases: [rell-db]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rell -d rell"]
       interval: 10s
