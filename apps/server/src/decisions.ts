@@ -98,6 +98,26 @@ function assetOf(finding: Finding): string | null {
   return "HBAR";
 }
 
+/** AC13.3: a proposal stands while its minimum stays within this much of a fresh quote. */
+export const DRIFT_TOLERANCE_BPS = 50n;
+
+export function withinTolerance(before: Record<string, string>, after: Record<string, string>): boolean {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  for (const key of keys) {
+    if (key === "quoteTinybar") continue;
+    const a = before[key];
+    const b = after[key];
+    if (key === "amountOutMin" && a && b && /^\d+$/.test(a) && /^\d+$/.test(b)) {
+      const old = BigInt(a);
+      const diff = old > BigInt(b) ? old - BigInt(b) : BigInt(b) - old;
+      if (old === 0n || diff * 10_000n > old * DRIFT_TOLERANCE_BPS) return false;
+      continue;
+    }
+    if (a !== b) return false;
+  }
+  return true;
+}
+
 export interface DecisionDeps {
   config: Config;
   store: Store;
@@ -137,13 +157,13 @@ export async function runScan(deps: DecisionDeps, owner: SessionOwner): Promise<
     const candidate = finding.candidates.find((c) => c.id === outcome.candidateId);
     const previous = open.find((d) => d.findingId === finding.id);
     const sameAsBefore =
-      previous &&
+      previous !== undefined &&
       previous.state === outcome.state &&
       previous.candidateId === outcome.candidateId &&
-      JSON.stringify((previous.finding as Finding).candidates.find((c) => c.id === outcome.candidateId)?.params ?? {}) === JSON.stringify(candidate?.params ?? {});
+      withinTolerance((previous.finding as Finding).candidates.find((c) => c.id === outcome.candidateId)?.params ?? {}, candidate?.params ?? {});
     if (sameAsBefore && previous) {
       if (previous.state === "proposed") {
-        await store.db.update(decisions).set({ expiresAt: new Date(Date.now() + PROPOSAL_TTL_MINUTES * 60_000), finding }).where(eq(decisions.id, previous.id));
+        await store.db.update(decisions).set({ expiresAt: new Date(Date.now() + PROPOSAL_TTL_MINUTES * 60_000) }).where(eq(decisions.id, previous.id));
       }
       continue;
     }
