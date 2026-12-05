@@ -12,8 +12,8 @@ const WALLET_RELAYS = [
 
 /** PRD 13.5. Built per request so every response carries a fresh script nonce. */
 export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
-  const apiOrigin = new URL(API_BASE_URL).origin;
-  const connect = ["'self'", apiOrigin, ...MIRROR_NODES, ...WALLET_RELAYS, ...(isDev ? ["ws://localhost:*"] : [])];
+  const apiOrigins = API_BASE_URL ? [new URL(API_BASE_URL).origin] : [];
+  const connect = ["'self'", ...apiOrigins, ...MIRROR_NODES, ...WALLET_RELAYS, ...(isDev ? ["ws://localhost:*"] : [])];
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
