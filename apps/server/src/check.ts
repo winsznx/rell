@@ -324,7 +324,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
         ? `Not worth ${hbarText(fees.revoke)} HBAR today. It can spend this token if you receive it again.`
         : evaluation.spender.name === "unknown"
           ? `Unknown spender can take up to ${row.type === "hbar" ? hbarText(reachableUnits) : reachableUnits.toString()} ${symbol}.`
-          : `${evaluation.spender.label} can still take up to ${row.remaining.toString()} ${symbol}.`,
+          : `${evaluation.spender.label} can still take up to ${row.type === "hbar" ? hbarText(row.remaining) : row.remaining.toString()} ${symbol}.`,
       inputs: [
         sourced("Allowance remaining", row.type === "hbar" ? hbarText(row.remaining) : row.remaining.toString(), row.type === "hbar" ? "HBAR" : "base units", "mirror_node", network, readAt),
         sourced("Your balance of it", row.type === "hbar" ? hbarText(ownerBalance) : ownerBalance.toString(), row.type === "hbar" ? "HBAR" : "base units", "mirror_node", network, readAt),

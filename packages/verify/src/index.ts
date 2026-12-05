@@ -16,6 +16,20 @@ import { Interface } from "ethers";
  */
 
 export const MAX_VALIDITY_SECONDS = 180;
+
+/**
+ * Transaction.fromBytes in @hiero-ledger/sdk 2.90.1 (ESM sources, protobufjs 8) throws
+ * "Cannot read properties of undefined (reading 'encode')" on the first decode in a process and
+ * succeeds on every later call. One retry on exactly that error; anything else is a real failure.
+ */
+export function decodeTransaction(bytes: Uint8Array): Transaction {
+  try {
+    return Transaction.fromBytes(bytes);
+  } catch (error) {
+    if (error instanceof TypeError && /reading 'encode'/.test(error.message)) return Transaction.fromBytes(bytes);
+    throw error;
+  }
+}
 export const MAX_CLAIM_IDS = 10;
 export const MAX_REVOKE_ENTRIES = 20;
 
@@ -233,7 +247,17 @@ function verifyStake(tx: Transaction, exp: StakeExpectation, ctx: VerifyContext,
   if (tx.hooksToCreate.length > 0 || tx.hooksToDelete.length > 0) problems.push("account update must not change hooks");
 }
 
-export function verifyTransaction(tx: Transaction, expected: StepExpectation, ctx: VerifyContext): VerifyResult {
+/**
+ * Accepts a transaction built by any copy of the SDK. Re-decoding through this package's own copy
+ * makes the type checks independent of which SDK instance built it (the version split in PRD 2.4).
+ */
+export function verifyTransaction(input: { toBytes(): Uint8Array }, expected: StepExpectation, ctx: VerifyContext): VerifyResult {
+  let tx: Transaction;
+  try {
+    tx = decodeTransaction(input.toBytes());
+  } catch (error) {
+    return { ok: false, problems: [`transaction does not round-trip: ${error instanceof Error ? error.message : String(error)}`] };
+  }
   const problems: string[] = [];
   checkCommon(tx, ctx, problems);
   switch (expected.kind) {
@@ -262,10 +286,10 @@ export function verifyTransaction(tx: Transaction, expected: StepExpectation, ct
 export function verifyTransactionBytes(bytes: Uint8Array, expected: StepExpectation, ctx: VerifyContext): VerifyResult {
   let tx: Transaction;
   try {
-    tx = Transaction.fromBytes(bytes);
+    tx = decodeTransaction(bytes);
   } catch (error) {
     return { ok: false, problems: [`bytes do not decode as a Hedera transaction: ${error instanceof Error ? error.message : String(error)}`] };
   }
-  return verifyTransaction(tx, expected, ctx);
+  return verifyTransaction({ toBytes: () => tx.toBytes() }, expected, ctx);
 }
 export * from "./plan.ts";

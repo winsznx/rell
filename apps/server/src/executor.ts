@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Client, Transaction } from "@hiero-ledger/sdk";
+import { Client } from "@hiero-ledger/sdk";
 import {
   type BuiltStep,
   type Candidate,
@@ -15,7 +15,7 @@ import {
 } from "@rell/core";
 import { decisions, spendLedger, steps as stepsTable } from "@rell/db";
 import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, quoteV1 } from "@rell/hedera";
-import { type StepExpectation, type VerifyContext, planFor, verifyTransaction } from "@rell/verify";
+import { type StepExpectation, type VerifyContext, decodeTransaction, planFor, verifyTransaction } from "@rell/verify";
 import { and, eq } from "drizzle-orm";
 import type { Hono } from "hono";
 import { z } from "zod";
@@ -203,7 +203,7 @@ export async function submitSignedStep(deps: DecisionDeps, owner: SessionOwner, 
   const mirror = new MirrorClient(owner.network);
   const account = await mirror.account(owner.accountId);
   const publicKey = publicKeyFromMirror(account.key);
-  const tx = Transaction.fromBytes(Buffer.from(step.bodyBytes, "base64"));
+  const tx = decodeTransaction(Buffer.from(step.bodyBytes, "base64"));
   const ctx = verifyContext(row.id, owner);
   if (!publicKey || !attachOwnerSignature(tx, signatureMap, publicKey) || !verifyTransaction(tx, expectation, ctx).ok) {
     await setStep("failed", { errorCode: "tx_mismatch" });

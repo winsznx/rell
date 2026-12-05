@@ -1,4 +1,5 @@
-import { type PrivateKey, PublicKey, Transaction } from "@hiero-ledger/sdk";
+import { type PrivateKey, PublicKey, type Transaction } from "@hiero-ledger/sdk";
+import { decodeTransaction } from "@rell/verify";
 import { proto } from "@hiero-ledger/proto";
 
 /** HIP-820 message prefix, as implemented by @hashgraph/hedera-wallet-connect. */
@@ -61,7 +62,7 @@ export function signMessageLikeWallet(message: string, key: PrivateKey): string 
 }
 
 export function signTransactionLikeWallet(bytes: Uint8Array, key: PrivateKey): string {
-  const tx = Transaction.fromBytes(bytes);
+  const tx = decodeTransaction(bytes);
   const [only] = tx.signableNodeBodyBytesList;
   if (!only) throw new Error("No body to sign");
   return encodeSignatureMap(key.publicKey, key.sign(only.signableTransactionBodyBytes));
