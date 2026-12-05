@@ -6,8 +6,8 @@ if [ -n "$bad" ]; then
   echo "$bad" >&2
   exit 1
 fi
-if git grep -nE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' >/dev/null 2>&1; then
+if git grep -nE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' ':!.githooks/*' >/dev/null 2>&1; then
   echo "pre-push: refusing, a tracked file looks like it contains a private key or API key" >&2
-  git grep -nlE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' >&2
+  git grep -nlE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' ':!.githooks/*' >&2
   exit 1
 fi
