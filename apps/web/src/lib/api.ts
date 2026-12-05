@@ -30,7 +30,9 @@ import type {
   TelegramStatus,
 } from "@rell/core";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
+/** "/" means the API is served on this same origin (production, through the rewrite in next.config). */
+const configuredApi = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
+export const API_BASE_URL = configuredApi === "/" ? "" : configuredApi.replace(/\/$/, "");
 
 export type ApiFailure = ApiErrorCode | "unreachable" | "bad_response";
 
