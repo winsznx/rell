@@ -31,7 +31,7 @@ Effectively all the code in this repository was written by Claude Code under the
 
 ## What the builder decided and reviewed
 
-- The product spec. What Rell does, for whom, and what it refuses to do. The spec is private and a redacted version will be published later. See [docs/spec/prompts](spec/prompts/README.md).
+- The product spec. What Rell does, for whom, and what it refuses to do. It is published at [docs/spec/PRD.md](spec/PRD.md), with times in UTC and two private planning items removed. See [docs/spec/prompts](spec/prompts/README.md).
 - The gates. Which risky parts had to be proven on the real network before the next stage started, and the call to stop or continue after each.
 - The network. Hedera testnet for every transaction, mainnet read only. This replaced an earlier plan that used real mainnet funds.
 - Approvals. Which dependencies, accounts and costs were acceptable, and the decision to drop an HBARX deposit because Stader has no testnet deployment.

@@ -17,7 +17,7 @@ Both files are copied verbatim from `packages/agents/src/prompts.ts`. The source
 
 Rell was built with Claude Code (Anthropic) as the coding agent. The builder directed it through a private product spec and reviewed the results at each gate. The agent wrote the code, tests, CI and docs. The builder decided what to build, which network to use, what to approve and when to stop.
 
-The product spec is held back for now. It contains planning notes and sample data the builder wants to review before publishing. A redacted version will be added to this folder. Until then, the list below describes the kinds of instructions the coding agent worked under, so a reader can see how the build was steered.
+The product spec is published at [../PRD.md](../PRD.md). Times are converted to UTC, and the kill criterion and the mainnet budget are removed. Section 2.0 records the decisions made during the build, including the move to testnet.
 
 ## Kinds of instructions given to the coding agent
 
