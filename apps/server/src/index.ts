@@ -5,14 +5,16 @@ import { createApp } from "./app.ts";
 import { Audit } from "./audit.ts";
 import { loadConfig } from "./config.ts";
 import { Store } from "./store.ts";
+import { Telegram } from "./telegram.ts";
 import { startWatcher } from "./watcher.ts";
 
 const config = loadConfig();
 const store = new Store(createDatabase(config.databaseUrl));
 const audit = await Audit.create(config, store);
 const model: DecisionModel = config.modelApiKey ? new AnthropicDecisionModel(config.modelApiKey) : new UnavailableDecisionModel();
-const app = createApp({ config, store, audit, model });
-if (process.env.WATCHER !== "0") startWatcher({ config, store, audit, model });
+const telegram = new Telegram(process.env.TELEGRAM_BOT_TOKEN?.trim() || null, store, config.webOrigins[0] ?? "");
+const app = createApp({ config, store, audit, model, telegram });
+if (process.env.WATCHER !== "0") startWatcher({ config, store, audit, model, telegram });
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(

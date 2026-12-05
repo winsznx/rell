@@ -27,6 +27,7 @@ import { checkAccount } from "./check.ts";
 import type { Config } from "./config.ts";
 import { apiError } from "./http.ts";
 import type { Store } from "./store.ts";
+import type { Telegram } from "./telegram.ts";
 
 export const PROPOSAL_TTL_MINUTES = 10;
 const OPEN_STATES: DecisionState[] = ["proposed", "building", "awaiting_signature", "rechecking", "submitted", "unknown", "succeeded"];
@@ -123,6 +124,7 @@ export interface DecisionDeps {
   store: Store;
   audit: Audit;
   model: DecisionModel;
+  telegram?: Telegram;
 }
 
 /** Runs one scan with both agents and records every outcome on HCS before it can be approved. */
@@ -151,6 +153,7 @@ export async function runScan(deps: DecisionDeps, owner: SessionOwner): Promise<
       .onConflictDoUpdate({ target: [findingsTable.ownerId, findingsTable.fingerprint], set: { scanId, ref: finding.data, state: finding.verdict } });
   }
 
+  let newActionable = 0;
   for (const outcome of decided.outcomes) {
     const finding = result.findings.find((f) => f.id === outcome.findingId);
     if (!finding) continue;
@@ -236,6 +239,13 @@ export async function runScan(deps: DecisionDeps, owner: SessionOwner): Promise<
       scout,
       checker,
       final: outcome.chosenBy,
+    });
+    if (outcome.state === "proposed" && candidate && planFor(finding, candidate).length > 0) newActionable += 1;
+  }
+
+  if (newActionable > 0 && deps.telegram) {
+    await deps.telegram.notifyOwner(owner.ownerId, deps.telegram.proposalNotice(newActionable)).catch((error: unknown) => {
+      console.error(JSON.stringify({ level: "warn", message: "telegram notice failed", error: error instanceof Error ? error.message : String(error) }));
     });
   }
 

@@ -10,6 +10,7 @@ import { registerDecisions } from "./decisions.ts";
 import { registerSteps } from "./executor.ts";
 import { registerOwnerRoutes } from "./owner-routes.ts";
 import { registerPublic } from "./public-routes.ts";
+import type { Telegram } from "./telegram.ts";
 import type { Config } from "./config.ts";
 import { ACCOUNT_ID, RateLimiter, apiError, clientIp, parseNetwork } from "./http.ts";
 import type { Store } from "./store.ts";
@@ -21,9 +22,10 @@ export interface AppDeps {
   store: Store;
   audit: Audit;
   model: DecisionModel;
+  telegram: Telegram;
 }
 
-export function createApp({ config, store, audit, model }: AppDeps): Hono<AppEnv> {
+export function createApp({ config, store, audit, model, telegram }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   const checkLimiter = new RateLimiter(20, 60_000);
 
@@ -55,9 +57,11 @@ export function createApp({ config, store, audit, model }: AppDeps): Hono<AppEnv
   });
 
   registerAuth(app, config, store);
-  registerDecisions(app, { config, store, audit, model });
-  registerSteps(app, { config, store, audit, model });
-  registerOwnerRoutes(app, { config, store, audit, model });
+  const deps = { config, store, audit, model, telegram };
+  registerDecisions(app, deps);
+  registerSteps(app, deps);
+  registerOwnerRoutes(app, deps);
+  telegram.register(app);
   registerPublic(app, config, store);
 
   app.onError((error, c) => {
