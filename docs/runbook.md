@@ -17,7 +17,7 @@ Both apps have a Dockerfile in their folder, built from the repo root. The serve
 - Backend: one Docker Compose project named `rell` on a shared Linux host (`deploy/vps/compose.yml`): Postgres, the API (`WATCHER=0`) and a separate worker that runs only the five-minute watcher. No host ports are published. The API joins the host's existing Caddy network as `rell-api`, and Caddy serves it over HTTPS at `rell-api.158.220.85.120.sslip.io` (block in `deploy/vps/Caddyfile.rell`).
 - Deploy or update: `deploy/vps/deploy.sh <ssh-host>` from the repo root. It ships the committed tree with `git archive`, rebuilds the image on the host and restarts the three containers. The API runs migrations on start.
 - Secrets live only on the host in `~/rell/.env.production` and `~/rell/.env.db`, mode 600. The owner and sender test keys are not on the server.
-- Web: Vercel project `rell`, deployed from the CLI with `vercel build --prod` and `vercel deploy --prebuilt --prod` inside `apps/web`. The browser calls `/api` on the web origin, and a Next.js rewrite forwards it to `RELL_API_ORIGIN`, so the session cookie is first-party. Production env: `NEXT_PUBLIC_API_URL=/`, `RELL_API_ORIGIN`, `NEXT_PUBLIC_NETWORK=testnet`, and `NEXT_PUBLIC_REOWN_PROJECT_ID` once set.
+- Web: Vercel project `rell`, deployed from the CLI with `vercel build --prod` and `vercel deploy --prebuilt --prod` inside `apps/web`. The browser calls `/api` on the web origin, and a Next.js rewrite forwards it to `NEXT_PUBLIC_RELL_API_ORIGIN`, so the session cookie is first-party. Production env: `NEXT_PUBLIC_API_URL=/`, `NEXT_PUBLIC_RELL_API_ORIGIN`, `NEXT_PUBLIC_NETWORK=testnet`, and `NEXT_PUBLIC_REOWN_PROJECT_ID` once set.
 
 ## Health
 

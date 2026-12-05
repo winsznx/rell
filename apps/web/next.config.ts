@@ -7,7 +7,9 @@ const workspaceRoot = fileURLToPath(new URL("../..", import.meta.url));
  * In production the browser calls /api on this same origin and Vercel forwards it to the Rell API,
  * so the session cookie stays first-party. Set RELL_API_ORIGIN at build time; unset means local dev.
  */
-const apiOrigin = process.env.RELL_API_ORIGIN?.replace(/\/$/, "");
+const apiOrigin = [process.env.NEXT_PUBLIC_RELL_API_ORIGIN, process.env.RELL_API_ORIGIN]
+  .find((value) => value !== undefined && /^https?:\/\//.test(value))
+  ?.replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
