@@ -23,9 +23,12 @@ interface ApiPool {
 }
 
 export interface SaucerSwapListing {
+  tokenId: string;
   reviewed: boolean;
   feeOnTransfer: boolean;
   symbol: string;
+  name: string;
+  decimals: number;
 }
 
 const CACHE_MS = 60_000;
@@ -46,7 +49,14 @@ export async function saucerswapTokens(network: Network): Promise<Map<string, Sa
     return new Map(
       list.map((t) => [
         t.id,
-        { reviewed: Boolean(t.dueDiligenceComplete), feeOnTransfer: Boolean(t.isFeeOnTransferToken), symbol: t.symbol },
+        {
+          tokenId: t.id,
+          reviewed: Boolean(t.dueDiligenceComplete),
+          feeOnTransfer: Boolean(t.isFeeOnTransferToken),
+          symbol: t.symbol,
+          name: t.name,
+          decimals: t.decimals,
+        },
       ]),
     );
   });
