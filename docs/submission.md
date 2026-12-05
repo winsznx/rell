@@ -12,7 +12,7 @@ Rell checks your Hedera account for airdrops worth claiming and approvals left o
 
 ## Description
 
-Hedera accounts collect pending airdrops, idle HBAR and old approvals. In a sample of `[fill from /proof: sample size]` recently active mainnet accounts, `[fill from /proof]` had pending airdrops, `[fill from /proof]` had a live HBAR or token approval and `[fill from /proof]` of the accounts holding 100 HBAR or more were not staking. Only `[fill from /proof]` of `[fill from /proof]` pending fungible items passed Rell's SaucerSwap V1 selling rules, and `[fill from /proof]` of all pending items carried a link or reward wording.
+Hedera accounts collect pending airdrops and old approvals. In a sample of 179 recently active mainnet accounts (4 to 5 December 2026, method in docs/spec/PRD.md section 4), 70 had pending airdrops and 66 had a live HBAR or token approval. Only 4 of 313 pending fungible items passed Rell's SaucerSwap V1 selling rules, and 303 of all 616 pending items carried a link or reward wording.
 
 Rell reads an account and decides. One agent, Scout, proposes: claim and sell this airdrop on SaucerSwap, keep or revoke this approval, stake to this node. A second agent, Checker, forms its own view without seeing Scout's choice and can veto. Code enforces spending limits, pool depth, price impact, slippage and token safety, and refuses lures, lookalike tokens and unknown tokens. Refused tokens never reach a model. You approve and sign, and Rell checks the signed transaction against an allowlist before it submits. Rell never holds your key.
 
@@ -20,14 +20,15 @@ Every decision and refusal is written to a Hedera Consensus Service topic that a
 
 Everything in this build runs on Hedera testnet. Mainnet is read only. You can check any mainnet account and see what Rell would find, and a mainnet finding never offers a button that signs.
 
-What happened on testnet so far, as of `[fill after deploy: date]`:
+What happened on testnet so far, as of 5 December 2026:
 
 - A claim, an exact approval and a swap of 100 SAUCE for 1.79109248 HBAR on SaucerSwap V1, signed by the demo owner account, with the router allowance back at 0 afterwards. These ran through the builder's feasibility scripts and proved the path before the app existed.
-- Actions executed through Rell itself: 1, a revoke of a builder-seeded 5 HBAR router allowance, signed by a test signer after it verified the bytes, with HCS records at sequences 5 to 10.
-- Refusals recorded on the topic: `[fill from /proof]`. Vetoes recorded: `[fill from /proof]`.
-- Accounts other than the builder's: `[fill from /proof]`.
+- The qualifying DeFi action, decided by the agents on the deployed app: Scout (gpt-6-luna) proposed claim and swap for a builder-seeded 1,340 SAUCE airdrop (HCS sequence 17), Checker independently picked the same option (18), the owner approved, and the claim, exact approval and SaucerSwap V1 swap executed with 24.04456553 HBAR received and the router allowance back at 0 (sequences 19 to 25).
+- A revoke of a builder-seeded 5 HBAR router allowance through the app, signed by a test signer after it verified the bytes (sequences 5 to 10).
+- Refusals recorded on the topic: 2 (sequences 3 and 14, the lure test token). Vetoes recorded: none yet.
+- Accounts other than the builder's: none yet.
 
-What this build does not do yet: no HBARX deposit, because Stader has no testnet deployment, and native staking proposes nothing on testnet today because every testnet node is at its stake limit. No model API key is configured yet, so live model proposals `[fill after deploy: update once a key is set]`. HashPack signing has not been run. x402 paid data is not part of this build.
+What this build does not do yet: no HBARX deposit, because Stader has no testnet deployment, and native staking proposes nothing on testnet today because every testnet node is at its stake limit. Signatures so far came from a local test signer that signs exactly as a wallet does; HashPack signing `[fill after the HashPack run]`. x402 is not part of this build: Rell does not pay for data.
 
 Limits: new and unaudited. Spending limits are enforced by Rell and by your wallet prompt, not by the network. The airdrops and the allowance shown in the demo were seeded by the builder.
 
@@ -40,19 +41,29 @@ TypeScript, pnpm monorepo, `@hiero-ledger/sdk`, the Hedera mirror node, SaucerSw
 | Item | Link |
 |---|---|
 | Repository | https://github.com/winsznx/rell |
-| Live app | `[fill after deploy]` |
+| Live app | https://rell-seven.vercel.app |
 | Demo video | `[fill after upload]` |
 | Audit topic (testnet) | https://hashscan.io/testnet/topic/0.0.11744440 |
 | Swap, 100 SAUCE to HBAR (testnet) | https://hashscan.io/testnet/transaction/0.0.11744099@1796467965.843427169 |
-| First action through Rell, revoke (testnet) | https://hashscan.io/testnet/transaction/0.0.11744099@1796470157.000000000 |
-| Refusal record | `[fill from /proof: topic sequence]` |
-| Checker record | `[fill from /proof: topic sequence]` |
+| Agent-decided swap through Rell (testnet) | https://hashscan.io/testnet/transaction/0.0.11744099@1796482999.000000000 |
+| Revoke through Rell (testnet) | https://hashscan.io/testnet/transaction/0.0.11744099@1796470157.000000000 |
+| Refusal record | Topic sequence 14 |
+| Checker record | Topic sequence 18 |
 | Scout identity (HCS-14) | Topic sequence 1 |
 | Checker identity (HCS-14) | Topic sequence 2 |
 
 ## Prize requirements mapped to evidence
 
-`[fill from the official prize text: copy each requirement here and link its evidence before submitting]`
+| Requirement | Evidence |
+|---|---|
+| An AI agent that decides on and executes at least one DeFi action on Hedera testnet or mainnet | Agent-decided claim and SaucerSwap V1 swap on testnet: Scout record 17, Checker record 18, executed records 21, 23, 25, swap `0.0.11744099@1796482999.000000000` |
+| Public GitHub repo with a README covering setup, architecture and how the agent makes its decisions | https://github.com/winsznx/rell (README sections Setup, Architecture, How the agent makes its decisions) |
+| Demo video of five minutes or less showing the agent making a decision and acting on it | `[fill after upload]` |
+| Guardrails like spending limits or human approval | Owner signs every step; per-action and daily limits; slippage, price impact, pool depth, lure and unknown-token refusals; allowlist verifier in browser and server |
+| Useful decision audit trail on HCS | Topic 0.0.11744440, verifiable with `pnpm verify:audit --topic 0.0.11744440` |
+| Multiple agents coordinating or competing | Scout proposes, Checker decides without seeing Scout's choice and can veto or move safer |
+| Reacts to live data | Live pool reserves and quotes, re-checked before each step; the five-minute watcher withdraws proposals that drift past 0.5% |
+| On-chain agent identity (HCS-14) | Identity records at topic sequences 1 and 2 |
 
 An HBARX liquid staking deposit is not part of this build. Do not claim one.
 
