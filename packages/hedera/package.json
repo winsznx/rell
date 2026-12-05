@@ -1,0 +1,17 @@
+{
+  "name": "@rell/hedera",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "@rell/core": "workspace:*",
+    "ethers": "^6.17.0"
+  }
+}

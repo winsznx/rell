@@ -1,0 +1,13 @@
+#!/bin/sh
+# Refuse to push if secrets or private planning files are tracked.
+bad=$(git ls-files | grep -E '(^|/)\.env($|\.)|^internal/|\.pem$|\.key$' | grep -v '\.env\.example$')
+if [ -n "$bad" ]; then
+  echo "pre-push: refusing, these files must not be tracked:" >&2
+  echo "$bad" >&2
+  exit 1
+fi
+if git grep -nE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' >/dev/null 2>&1; then
+  echo "pre-push: refusing, a tracked file looks like it contains a private key or API key" >&2
+  git grep -nlE '(302e0201|3030020100|-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20,})' -- ':!*.md' >&2
+  exit 1
+fi

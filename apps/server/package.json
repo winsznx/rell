@@ -1,0 +1,22 @@
+{
+  "name": "@rell/server",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@rell/agents": "workspace:*",
+    "@rell/core": "workspace:*",
+    "@rell/db": "workspace:*",
+    "@rell/hedera": "workspace:*",
+    "dotenv": "^18.0.10",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  }
+}
