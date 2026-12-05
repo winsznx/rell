@@ -1,0 +1,60 @@
+.record {
+  display: grid;
+  border-left: 1px solid var(--border-strong);
+  margin-left: 4px;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label time"
+    "result result";
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 10px 0 10px 20px;
+}
+
+.marker {
+  position: absolute;
+  top: 17px;
+  left: -4.5px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.entry[data-tone="done"] .marker {
+  border-color: var(--success);
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.entry[data-tone="current"] .marker {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.entry[data-tone="failed"] .marker {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.label {
+  grid-area: label;
+  font-weight: 500;
+}
+
+.result {
+  grid-area: result;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.time {
+  grid-area: time;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}

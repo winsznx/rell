@@ -1,0 +1,48 @@
+.motif {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.dashed {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity var(--dur-motif) var(--ease);
+}
+
+.ink {
+  fill: var(--ink);
+  transition: width var(--dur-motif) var(--ease);
+}
+
+.accent {
+  fill: var(--accent);
+  transition: width var(--dur-motif) var(--ease);
+}
+
+.square {
+  fill: none;
+  stroke: none;
+  opacity: 0;
+  transition:
+    transform var(--dur-motif) var(--ease),
+    opacity var(--dur-state) var(--ease),
+    fill var(--dur-state) var(--ease);
+}
+
+.motif[data-state="left"] .dashed {
+  opacity: 1;
+}
+
+.motif[data-state="open"] .square {
+  opacity: 1;
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+
+.motif[data-state="closed"] .square {
+  opacity: 1;
+  fill: var(--danger);
+}

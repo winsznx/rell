@@ -1,0 +1,37 @@
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-instrument-sans",
+  display: "block",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "block",
+});
+
+export const metadata: Metadata = {
+  title: "Rell for Hedera. Wake idle HBAR, close open approvals.",
+  description: "Rell checks your Hedera account, picks what's worth doing, and does it once you approve.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <html lang="en" className={`${instrumentSans.variable} ${plexMono.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

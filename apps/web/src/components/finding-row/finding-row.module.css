@@ -1,0 +1,98 @@
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "mark body value tag why";
+  align-items: center;
+  column-gap: 20px;
+  padding: 18px 16px 18px 18px;
+  border-top: 1px solid var(--border);
+  transition: background-color var(--dur-state) var(--ease);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.selected {
+  background: var(--surface-muted);
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.mark {
+  grid-area: mark;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  align-self: start;
+}
+
+.body {
+  grid-area: body;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--text-meta);
+  color: var(--ink);
+}
+
+.value {
+  grid-area: value;
+  justify-self: end;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tag {
+  grid-area: tag;
+  justify-self: end;
+  min-width: 84px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.why {
+  grid-area: why;
+  display: flex;
+  gap: 8px;
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mark body tag"
+      ". value why";
+    column-gap: 12px;
+    row-gap: 10px;
+    padding: 16px 14px 16px 12px;
+  }
+
+  .tag {
+    min-width: 0;
+    align-self: start;
+  }
+
+  .value {
+    justify-self: start;
+    text-align: left;
+    white-space: normal;
+  }
+}

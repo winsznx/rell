@@ -1,0 +1,287 @@
+{
+    "accountId": "0.0.11744099",
+    "network": "testnet",
+    "checkedAt": "2026-12-05T11:11:56.934Z",
+    "exists": true,
+    "keyType": "ECDSA_SECP256K1",
+    "evmAddress": "0xdc6ca87c540d150f48cb5d7dea5420a94b2e1aeb",
+    "balanceTinybar": "2571099803",
+    "maxAutoAssociations": 0,
+    "findings": [
+        {
+            "id": "f_3f22c2634df044aa",
+            "accountId": "0.0.11744099",
+            "network": "testnet",
+            "kind": "airdrop",
+            "fingerprint": "airdrop:0.0.1183558",
+            "verdict": "do",
+            "refusal": null,
+            "candidates": [],
+            "codeReason": "Deep pool. Selling moves the price under 0.04%, and the sale far outweighs the fees.",
+            "inputs": [
+                {
+                    "label": "Amount waiting",
+                    "value": "1340000000",
+                    "unit": "base units (6 decimals)",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Reviewed by SaucerSwap",
+                    "value": "yes",
+                    "unit": "",
+                    "source": "saucerswap_api",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Pool HBAR side",
+                    "value": "76,295.95038291",
+                    "unit": "HBAR",
+                    "source": "saucerswap_api",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Router quote for the full amount",
+                    "value": "23.99265247",
+                    "unit": "HBAR",
+                    "source": "saucerswap_router",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Price move from selling",
+                    "value": "0.04",
+                    "unit": "%",
+                    "source": "saucerswap_router",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Fees to claim, approve and sell",
+                    "value": "2.98519589",
+                    "unit": "HBAR",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                }
+            ],
+            "risk": [
+                "Holding is price exposure."
+            ],
+            "data": {
+                "kind": "airdrop",
+                "token": {
+                    "tokenId": "0.0.1183558",
+                    "name": "Sauce",
+                    "symbol": "SAUCE",
+                    "memo": "",
+                    "decimals": 6,
+                    "reviewed": true,
+                    "deleted": false,
+                    "paused": false,
+                    "hasCustomFees": false,
+                    "keys": {
+                        "admin": true,
+                        "supply": true,
+                        "freeze": false,
+                        "wipe": false,
+                        "pause": false,
+                        "kyc": false
+                    }
+                },
+                "amount": "1340000000",
+                "senders": [
+                    {
+                        "accountId": "0.0.11743902",
+                        "amount": "1340000000",
+                        "senderHolds": true
+                    }
+                ],
+                "serialNumbers": [],
+                "isNft": false,
+                "pool": {
+                    "poolId": "0.0.2656382",
+                    "reserveToken": "4247042305794",
+                    "reserveHbarTinybar": "7629595038291"
+                },
+                "quoteTinybar": "2399265247",
+                "priceImpactBps": 4,
+                "secondPriceDiffBps": null
+            }
+        },
+        {
+            "id": "f_26511caa08d1b753",
+            "accountId": "0.0.11744099",
+            "network": "testnet",
+            "kind": "airdrop",
+            "fingerprint": "airdrop:0.0.11744184",
+            "verdict": "refused",
+            "refusal": {
+                "code": "lure",
+                "params": {}
+            },
+            "candidates": [],
+            "codeReason": "Looks like a trap. It pushes you to a site or a reward. Never type your recovery phrase.",
+            "inputs": [
+                {
+                    "label": "Amount waiting",
+                    "value": "1",
+                    "unit": "base units (0 decimals)",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Reviewed by SaucerSwap",
+                    "value": "no",
+                    "unit": "",
+                    "source": "saucerswap_api",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Fees to claim, approve and sell",
+                    "value": "2.98519589",
+                    "unit": "HBAR",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                }
+            ],
+            "risk": [
+                "Not reviewed by SaucerSwap."
+            ],
+            "data": {
+                "kind": "airdrop",
+                "token": {
+                    "tokenId": "0.0.11744184",
+                    "name": "Test Rew\u0251rd",
+                    "symbol": "TRWD",
+                    "memo": "Cl\u0251im at https://example.invalid (Rell test token)",
+                    "decimals": 0,
+                    "reviewed": false,
+                    "deleted": false,
+                    "paused": false,
+                    "hasCustomFees": false,
+                    "keys": {
+                        "admin": false,
+                        "supply": false,
+                        "freeze": false,
+                        "wipe": false,
+                        "pause": false,
+                        "kyc": false
+                    }
+                },
+                "amount": "1",
+                "senders": [
+                    {
+                        "accountId": "0.0.11743902",
+                        "amount": "1",
+                        "senderHolds": true
+                    }
+                ],
+                "serialNumbers": [],
+                "isNft": false,
+                "pool": null,
+                "quoteTinybar": null,
+                "priceImpactBps": null,
+                "secondPriceDiffBps": null
+            }
+        },
+        {
+            "id": "f_30a191a2657b8d6b",
+            "accountId": "0.0.11744099",
+            "network": "testnet",
+            "kind": "native_stake",
+            "fingerprint": "idle_hbar",
+            "verdict": "leave",
+            "refusal": null,
+            "candidates": [],
+            "codeReason": "Every testnet node is at its stake limit or declines rewards, so staking would earn nothing today.",
+            "inputs": [
+                {
+                    "label": "Balance",
+                    "value": "25.71099803",
+                    "unit": "HBAR",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Largest single payment out, last 30 days",
+                    "value": "0",
+                    "unit": "HBAR",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Reserve kept free",
+                    "value": "100",
+                    "unit": "HBAR",
+                    "source": "owner_limits",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Native staking reward rate",
+                    "value": "0.67",
+                    "unit": "% a year",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "Staking update fee",
+                    "value": "0.00717219",
+                    "unit": "HBAR",
+                    "source": "mirror_node",
+                    "network": "testnet",
+                    "readAt": "2026-12-05T11:11:56.934Z"
+                },
+                {
+                    "label": "HBARX 30 day growth (mainnet reading)",
+                    "value": "5.93",
+                    "unit": "% a year",
+                    "source": "stader_contract",
+                    "network": "mainnet",
+                    "readAt": "2026-12-05T11:12:00.843Z"
+                }
+            ],
+            "risk": [
+                "Rewards start after a full day staked."
+            ],
+            "data": {
+                "kind": "idle_hbar",
+                "balanceTinybar": "2571099803",
+                "reserveTinybar": "10000000000",
+                "idleTinybar": "0",
+                "largestOutflow30dTinybar": "0",
+                "stakedNodeId": null,
+                "declineReward": false,
+                "nativeRatePct": "0.67",
+                "proposedNodeId": null,
+                "hbarx": {
+                    "network": "mainnet",
+                    "ratePct": "5.93",
+                    "exchangeRate": "144889890",
+                    "readAt": "2026-12-05T11:12:00.843Z"
+                },
+                "belowMinimum": true
+            }
+        }
+    ],
+    "sources": {
+        "account": "ok",
+        "airdrops": "ok",
+        "allowances": "ok",
+        "tokens": "ok",
+        "pools": "ok",
+        "quotes": "ok",
+        "staking": "ok"
+    },
+    "readOnly": false
+}

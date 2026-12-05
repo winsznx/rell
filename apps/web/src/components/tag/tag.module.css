@@ -1,0 +1,63 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px 0 9px;
+  border-radius: var(--radius-round);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.glyph {
+  display: block;
+  flex: none;
+}
+
+.do {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.do .glyph {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.leave {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.leave .glyph {
+  width: 12px;
+  height: 0;
+  border-top: 2px dashed var(--ink-muted);
+}
+
+.refused {
+  background: var(--danger-soft);
+  color: var(--ink);
+}
+
+.refused .glyph {
+  width: 7px;
+  height: 7px;
+  background: var(--danger);
+}
+
+.done {
+  background: var(--success-soft);
+  color: var(--ink);
+}
+
+.done .glyph {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
