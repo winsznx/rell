@@ -337,6 +337,32 @@ export function registerSteps(app: Hono<AppEnv>, deps: DecisionDeps): void {
     }
   });
 
+  app.post("/api/steps/:id/wallet-submitted", auth, async (c) => {
+    const owner = c.get("owner");
+    const parsed = z.object({ txId: z.string().min(1) }).safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return apiError(c, 400, "invalid_request", "Missing transaction ID.");
+    const [step] = await deps.store.db.select().from(stepsTable).where(and(eq(stepsTable.id, c.req.param("id")), eq(stepsTable.ownerId, owner.ownerId))).limit(1);
+    if (!step) return apiError(c, 404, "not_found", "No such step.");
+    if (step.state !== "awaiting_signature") return apiError(c, 409, "conflict", "This step was already handled. Rell won't send it twice.");
+    if (step.txId !== parsed.data.txId) return apiError(c, 422, "tx_mismatch", "The wallet sent a different transaction than the one Rell built.");
+    const loaded = await loadOwned(deps, owner, step.decisionId);
+    if (!loaded) return apiError(c, 404, "not_found", "No such proposal.");
+    const finding = loaded.row.finding as Finding;
+    const candidate = finding.candidates.find((cand) => cand.id === loaded.row.candidateId);
+    const expectation = candidate ? planFor(finding, candidate)[step.ordinal] : undefined;
+    const value = expectation && candidate ? limitValue(expectation, candidate) : 0n;
+    await deps.store.db.transaction(async (db) => {
+      await db.update(stepsTable).set({ state: "submitted", signingPath: "wallet_executes", result: stamp(step, "submitted") }).where(eq(stepsTable.id, step.id));
+      if (value > 0n) await db.insert(spendLedger).values({ id: `spd_${randomUUID()}`, ownerId: owner.ownerId, stepId: step.id, hbarValue: value.toString() });
+    });
+    await deps.store.db.update(decisions).set({ state: "submitted" }).where(eq(decisions.id, step.decisionId));
+    await deps.audit.write(
+      "scout",
+      draft({ t: "submitted", d: step.decisionId, acct: hashAccount(owner.accountId, owner.acctSalt), kind: finding.kind, action: expectation?.kind ?? null, tx: step.txId, why: "Wallet sent it. Rell could not re-check after signing.", extra: { path: "wallet_executes" } }),
+    );
+    return c.json(await settle(deps, owner, step.id));
+  });
+
   app.get("/api/steps/:id", auth, async (c) => {
     const owner = c.get("owner");
     const [step] = await deps.store.db.select().from(stepsTable).where(and(eq(stepsTable.id, c.req.param("id")), eq(stepsTable.ownerId, owner.ownerId))).limit(1);
