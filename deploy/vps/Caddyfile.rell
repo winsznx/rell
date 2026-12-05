@@ -1,0 +1,6 @@
+rell-api.158.220.85.120.sslip.io {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy rell-api:8787
+}

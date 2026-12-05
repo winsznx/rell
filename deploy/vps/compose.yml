@@ -1,0 +1,60 @@
+# Rell backend on a shared host: its own project, network and volume; no host ports.
+# The API joins the host's existing Caddy network (compose_default) as "rell-api" for HTTPS.
+name: rell
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.db
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rell -d rell"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+
+  api:
+    build:
+      context: ./src
+      dockerfile: apps/server/Dockerfile
+    image: rell-server:local
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      WATCHER: "0"
+      PORT: "8787"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    networks:
+      default: {}
+      edge:
+        aliases: [rell-api]
+    mem_limit: 512m
+
+  worker:
+    image: rell-server:local
+    restart: unless-stopped
+    env_file: .env.production
+    command: ["pnpm", "--filter", "@rell/server", "worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 384m
+
+networks:
+  edge:
+    external: true
+    name: compose_default
+
+volumes:
+  db: {}
