@@ -15,6 +15,7 @@
     "@hiero-ledger/proto": "^2.32.1",
     "@hiero-ledger/sdk": "2.79.0",
     "@rell/core": "workspace:*",
+    "@rell/verify": "workspace:*",
     "@reown/appkit": "^2.0.0",
     "@reown/appkit-controllers": "^2.0.0",
     "@reown/walletkit": "^1.7.0",
