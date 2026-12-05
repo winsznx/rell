@@ -1,0 +1,61 @@
+.header {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.heading {
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.summary {
+  font-size: var(--text-h3);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-panel);
+  background: var(--warning-soft);
+  font-weight: 500;
+}
+
+.noticeMark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--warning);
+}
+
+.problemMark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .heading {
+    font-size: 32px;
+  }
+
+  .summary {
+    font-size: 19px;
+  }
+}

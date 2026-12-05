@@ -1,4 +1,5 @@
 import type {
+  ActivityResponse,
   AgentsResponse,
   ApiErrorBody,
   ApiErrorCode,
@@ -13,16 +14,20 @@ import type {
   Decision,
   DecisionsResponse,
   HoldingsResponse,
+  LimitsChallenge,
   LimitsResponse,
+  OwnerLimits,
   LimitsUpdateRequest,
   Network,
   ProofResponse,
   ScanResponse,
   SignatureRequest,
   StatusResponse,
+  Step,
   StepResult,
   TelegramLink,
   WalletSubmittedRequest,
+  TelegramStatus,
 } from "@rell/core";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
@@ -44,7 +49,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PUT";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
 }
@@ -100,6 +105,15 @@ export function verifyAuth(body: AuthVerifyRequest): Promise<AuthSession> {
   return request<AuthSession>("/api/auth/verify", { method: "POST", body });
 }
 
+export function getSession(signal?: AbortSignal): Promise<AuthSession> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<AuthSession>("/api/auth/session", options);
+}
+
+export function logout(): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/auth/logout", { method: "POST", body: {} });
+}
+
 export function startScan(): Promise<ScanResponse> {
   return request<ScanResponse>("/api/scans", { method: "POST", body: {} });
 }
@@ -109,8 +123,8 @@ export function listDecisions(signal?: AbortSignal): Promise<DecisionsResponse> 
   return request<DecisionsResponse>("/api/decisions", options);
 }
 
-export function chooseCandidate(decisionId: string, body: ChoiceRequest): Promise<Decision> {
-  return request<Decision>(`/api/decisions/${segment(decisionId)}/choice`, { method: "POST", body });
+export function chooseCandidate(decisionId: string, body: ChoiceRequest): Promise<DecisionsResponse> {
+  return request<DecisionsResponse>(`/api/decisions/${segment(decisionId)}/choice`, { method: "POST", body });
 }
 
 export function buildNextStep(decisionId: string): Promise<BuiltStep> {
@@ -125,24 +139,55 @@ export function recordWalletSubmitted(stepId: string, body: WalletSubmittedReque
   return request<StepResult>(`/api/steps/${segment(stepId)}/wallet-submitted`, { method: "POST", body });
 }
 
-export function declineDecision(decisionId: string): Promise<Decision> {
-  return request<Decision>(`/api/decisions/${segment(decisionId)}/decline`, { method: "POST", body: {} });
+export function declineDecision(decisionId: string): Promise<DecisionsResponse> {
+  return request<DecisionsResponse>(`/api/decisions/${segment(decisionId)}/decline`, { method: "POST", body: {} });
 }
 
-export function getHoldings(): Promise<HoldingsResponse> {
-  return request<HoldingsResponse>("/api/holdings");
+/** Returns StepResult while a step is settling, otherwise the step and the current decisions. */
+export function getStep(stepId: string): Promise<StepResult | { step: Step; decisions: DecisionsResponse }> {
+  return request<StepResult | { step: Step; decisions: DecisionsResponse }>(`/api/steps/${segment(stepId)}`);
 }
 
-export function getLimits(): Promise<LimitsResponse> {
-  return request<LimitsResponse>("/api/limits");
+export function getHoldings(signal?: AbortSignal): Promise<HoldingsResponse> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<HoldingsResponse>("/api/holdings", options);
+}
+
+export function getActivity(signal?: AbortSignal): Promise<ActivityResponse> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<ActivityResponse>("/api/activity", options);
+}
+
+export function deleteMyData(): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/me", { method: "DELETE" });
+}
+
+export function getLimits(signal?: AbortSignal): Promise<LimitsResponse> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<LimitsResponse>("/api/limits", options);
+}
+
+export function createLimitsChallenge(limits: OwnerLimits): Promise<LimitsChallenge> {
+  return request<LimitsChallenge>("/api/limits/challenge", { method: "POST", body: limits });
 }
 
 export function putLimits(body: LimitsUpdateRequest): Promise<LimitsResponse> {
   return request<LimitsResponse>("/api/limits", { method: "PUT", body });
 }
 
+export type { TelegramStatus } from "@rell/core";
+
+export function getTelegramStatus(signal?: AbortSignal): Promise<TelegramStatus> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<TelegramStatus>("/api/telegram/link", options);
+}
+
 export function createTelegramLink(): Promise<TelegramLink> {
   return request<TelegramLink>("/api/telegram/link", { method: "POST", body: {} });
+}
+
+export function deleteTelegramLink(): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/telegram/link", { method: "DELETE" });
 }
 
 export function getAudit(signal?: AbortSignal): Promise<AuditResponse> {

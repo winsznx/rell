@@ -4,7 +4,7 @@ const PORT = 3000;
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "screenshots.spec.ts",
+  testMatch: ["screenshots.spec.ts", "e2e.spec.ts"],
   fullyParallel: false,
   workers: 1,
   reporter: "list",

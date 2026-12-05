@@ -12,11 +12,12 @@ interface ApproveSheetProps {
   view: ApproveView;
   cancelHref: string;
   onSign?: () => void;
+  walletNote?: ReactNode;
 }
 
 const SIGNABLE = new Set<ApproveView["state"]>(["ready"]);
 
-export function ApproveSheet({ view, cancelHref, onSign }: ApproveSheetProps): ReactNode {
+export function ApproveSheet({ view, cancelHref, onSign, walletNote }: ApproveSheetProps): ReactNode {
   const showSign = !view.readOnly && SIGNABLE.has(view.state);
   const signDisabled = onSign === undefined || view.preview;
 
@@ -86,6 +87,7 @@ export function ApproveSheet({ view, cancelHref, onSign }: ApproveSheetProps): R
       {view.record.length > 0 ? <RunRecord entries={view.record} /> : null}
 
       {view.signingNote ? <p className={styles.meta}>{view.signingNote}</p> : null}
+      {walletNote ? <div className={styles.meta}>{walletNote}</div> : null}
 
       <footer className={styles.footer}>
         {view.hashscanUrl ? (

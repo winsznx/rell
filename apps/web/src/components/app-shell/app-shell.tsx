@@ -15,6 +15,7 @@ interface AppShellProps {
   accountId: string | null;
   network: Network;
   active: ShellSection;
+  findingsHref?: string;
   children: ReactNode;
 }
 
@@ -24,9 +25,9 @@ interface NavItem {
   href: string;
 }
 
-function navItems(accountId: string | null, network: Network): NavItem[] {
+function navItems(accountId: string | null, network: Network, findingsHref: string | undefined): NavItem[] {
   return [
-    { section: "findings", label: "Findings", href: accountId === null ? "/me" : checkHref(accountId, network) },
+    { section: "findings", label: "Findings", href: findingsHref ?? (accountId === null ? "/me" : checkHref(accountId, network)) },
     { section: "holdings", label: "Holdings", href: "/me/holdings" },
     { section: "activity", label: "Activity", href: "/me/activity" },
     { section: "limits", label: "Limits", href: "/me/limits" },
@@ -72,9 +73,9 @@ function RailNav({ items, active }: { items: NavItem[]; active: ShellSection }):
   );
 }
 
-export function AppShell({ accountId, network, active, children }: AppShellProps): ReactNode {
+export function AppShell({ accountId, network, active, findingsHref, children }: AppShellProps): ReactNode {
   const drawerRef = useRef<HTMLDialogElement>(null);
-  const items = navItems(accountId, network);
+  const items = navItems(accountId, network, findingsHref);
   const bottomItems = items.filter((item) => item.section !== "limits");
 
   function openDrawer(): void {

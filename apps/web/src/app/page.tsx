@@ -1,6 +1,5 @@
 import { defang, renderRefusal } from "@rell/core";
 import type { CheckResult } from "@rell/core";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Faq } from "@/components/landing/faq";
 import { FinalBlock } from "@/components/landing/final-block";
@@ -28,7 +27,6 @@ function lureRefusal(check: CheckResult): { title: string; text: string } | null
 }
 
 export default async function LandingPage(): Promise<ReactNode> {
-  await connection();
   const check = landingCheck();
   const audit = await auditSummary();
   const views = check.findings.map(toFindingView);

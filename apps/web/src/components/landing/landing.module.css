@@ -541,6 +541,11 @@
   overflow: hidden;
 }
 
+.innerLine {
+  color: var(--ink);
+  line-height: 1.5;
+}
+
 .innerEmpty {
   padding: 6px 2px;
   color: var(--ink-secondary);

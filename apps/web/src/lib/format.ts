@@ -64,3 +64,34 @@ export function formatDateTimeUtc(iso: string): string {
 export function formatDateUtc(iso: string): string {
   return DATE_UTC.format(new Date(iso));
 }
+
+const HBAR_INPUT = /^\d{1,12}(\.\d{1,8})?$/;
+const PERCENT_INPUT = /^\d{1,2}(\.\d{1,2})?$/;
+
+/** Parses an HBAR amount typed by the owner into tinybar, or null when it isn't a plain number. */
+export function parseHbarInput(text: string): string | null {
+  const value = text.trim().replaceAll(",", "");
+  if (!HBAR_INPUT.test(value)) return null;
+  const [whole = "0", fraction = ""] = value.split(".");
+  return (BigInt(whole) * 100_000_000n + BigInt(fraction.padEnd(8, "0"))).toString();
+}
+
+/** Parses a percentage like "1.5" into basis points, or null. */
+export function parsePercentInput(text: string): number | null {
+  const value = text.trim();
+  if (!PERCENT_INPUT.test(value)) return null;
+  const [whole = "0", fraction = ""] = value.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+export function bpsToPercentText(bps: number): string {
+  const whole = Math.trunc(bps / 100);
+  const fraction = String(bps % 100).padStart(2, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
+export function tinybarToHbarInput(tinybar: string): string {
+  const value = BigInt(tinybar);
+  const fraction = (value % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
+  return fraction ? `${value / 100_000_000n}.${fraction}` : (value / 100_000_000n).toString();
+}

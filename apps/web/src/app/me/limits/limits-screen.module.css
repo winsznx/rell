@@ -1,0 +1,66 @@
+.form {
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+}
+
+.fields {
+  display: grid;
+  gap: 18px;
+}
+
+.unit {
+  padding: 0 14px 0 6px;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.savedMark {
+  flex: none;
+  width: 12px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.problemMark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--danger);
+}
+
+.note {
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.actions {
+  display: flex;
+}
+
+.data {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.dataTitle {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.link {
+  color: var(--accent-strong);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}

@@ -210,3 +210,9 @@ export interface AgentsResponse {
   topicId: string | null;
   agents: AgentIdentity[];
 }
+
+export interface TelegramStatus {
+  enabled: boolean;
+  linked: boolean;
+  linkedAt: string | null;
+}

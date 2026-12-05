@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -28,7 +29,9 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }): ReactNode {
+/** Every page renders per request so the CSP nonce from the proxy reaches Next's scripts (PRD 13.5). */
+export default async function RootLayout({ children }: { children: ReactNode }): Promise<ReactNode> {
+  await connection();
   return (
     <html lang="en" className={`${instrumentSans.variable} ${plexMono.variable}`}>
       <body>{children}</body>

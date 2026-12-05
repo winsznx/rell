@@ -1,31 +1,22 @@
 "use client";
 
 import { renderRefusal } from "@rell/core";
-import type { CheckResult, Finding, Network, Verdict } from "@rell/core";
-import { useMemo, useRef, useState } from "react";
+import type { CheckResult, Network } from "@rell/core";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/button/button";
 import { CheckForm } from "@/components/check-form/check-form";
-import { FindingGroup } from "@/components/finding-group/finding-group";
-import { FindingRow } from "@/components/finding-row/finding-row";
-import { Inspector } from "@/components/inspector/inspector";
+import { FindingsBoard } from "@/components/findings-board/findings-board";
+import type { BoardItem } from "@/components/findings-board/findings-board";
+import boardStyles from "@/components/findings-board/findings-board.module.css";
 import { NetworkBadge } from "@/components/network-badge/network-badge";
 import { RefusalCard } from "@/components/refusal-card/refusal-card";
 import { StateMessage } from "@/components/state-message/state-message";
 import { accountNotFound, COPY } from "@/lib/copy";
 import { summaryLine, toFindingView } from "@/lib/finding-view";
-import type { FindingView } from "@/lib/finding-view";
 import { formatDateTimeUtc } from "@/lib/format";
 import { useCheck } from "@/lib/use-check";
 import styles from "./check-view.module.css";
-
-const INSPECTOR_ID = "finding-inspector";
-
-const GROUPS: { verdict: Verdict; label: "Do" | "Leave" | "Refused" }[] = [
-  { verdict: "do", label: "Do" },
-  { verdict: "leave", label: "Leave" },
-  { verdict: "refused", label: "Refused" },
-];
 
 const SOURCE_NAME: Record<keyof CheckResult["sources"], string> = {
   account: "account",
@@ -81,98 +72,61 @@ function emptyKindLines(result: CheckResult): string[] {
 }
 
 function Results({ result }: { result: CheckResult }): ReactNode {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const items = useMemo<BoardItem[]>(() => {
+    const multiSignature = MULTI_SIGNATURE.has(result.keyType);
+    const canReview = !result.readOnly && !multiSignature;
+    return result.findings.map((finding) => ({
+      id: finding.id,
+      view: toFindingView(finding),
+      group: finding.verdict,
+      actions:
+        canReview && finding.verdict === "do" ? (
+          <ButtonLink href={reviewHref(result, finding.id)} variant="secondary" size="compact">
+            Review the plan
+          </ButtonLink>
+        ) : null,
+    }));
+  }, [result]);
 
-  const views = useMemo(() => {
-    const byId = new Map<string, { finding: Finding; view: FindingView }>();
-    for (const finding of result.findings) byId.set(finding.id, { finding, view: toFindingView(finding) });
-    return byId;
-  }, [result.findings]);
-
-  const selected = selectedId === null ? null : (views.get(selectedId)?.view ?? null);
   const multiSignature = MULTI_SIGNATURE.has(result.keyType);
-  const canReview = !result.readOnly && !multiSignature;
   const canAct = !result.readOnly && !multiSignature && result.findings.some((finding) => finding.verdict === "do");
   const missing = downSources(result);
   const emptyLines = emptyKindLines(result);
 
-  function handleWhy(findingId: string, trigger: HTMLButtonElement): void {
-    triggerRef.current = trigger;
-    setSelectedId((current) => (current === findingId ? null : findingId));
-  }
-
-  function handleClose(): void {
-    setSelectedId(null);
-    triggerRef.current?.focus();
-  }
-
   return (
-    <div className={styles.layout} data-inspector={selected !== null}>
-      <div className={styles.page}>
-        <Header accountId={result.accountId} network={result.network} readOnly={result.readOnly} checkedAt={result.checkedAt} />
-
-        {result.findings.length > 0 ? (
-          <div className={styles.summaryRow}>
-            <p className={styles.summary}>{summaryLine(result.findings)}</p>
-            {canAct ? (
-              <ButtonLink href={`/connect?account=${encodeURIComponent(result.accountId)}`}>{COPY.connectToAct}</ButtonLink>
-            ) : null}
-          </div>
-        ) : null}
-
-        {multiSignature ? <RefusalCard text={renderRefusal({ code: "key_type", params: {} })} /> : null}
-
-        {missing.length > 0 ? (
-          <p className={styles.partial} role="status">
-            <span className={styles.partialMark} aria-hidden="true" />
-            Couldn&apos;t read {joinList(missing)}. Findings below still stand.
-          </p>
-        ) : null}
-
-        {result.findings.length === 0 && missing.length === 0 ? <StateMessage text={COPY.nothingFound} /> : null}
-
-        <div className={styles.groups}>
-          {GROUPS.map(({ verdict, label }) => {
-            const findings = result.findings.filter((finding) => finding.verdict === verdict);
-            if (findings.length === 0) return null;
-            return (
-              <FindingGroup key={verdict} label={label} count={findings.length} collapsible={verdict === "refused"}>
-                {findings.map((finding) => {
-                  const entry = views.get(finding.id);
-                  if (entry === undefined) return null;
-                  return (
-                    <FindingRow
-                      key={finding.id}
-                      view={entry.view}
-                      selected={finding.id === selectedId}
-                      inspectorId={INSPECTOR_ID}
-                      onWhy={handleWhy}
-                      actions={
-                        canReview && finding.verdict === "do" ? (
-                          <ButtonLink href={reviewHref(result, finding.id)} variant="secondary" size="compact">
-                            Review the plan
-                          </ButtonLink>
-                        ) : null
-                      }
-                    />
-                  );
-                })}
-              </FindingGroup>
-            );
-          })}
-        </div>
-
-        {result.findings.length > 0 && emptyLines.length > 0 ? (
+    <FindingsBoard
+      items={items}
+      header={
+        <>
+          <Header accountId={result.accountId} network={result.network} readOnly={result.readOnly} checkedAt={result.checkedAt} />
+          {result.findings.length > 0 ? (
+            <div className={styles.summaryRow}>
+              <p className={styles.summary}>{summaryLine(result.findings)}</p>
+              {canAct ? (
+                <ButtonLink href={`/connect?account=${encodeURIComponent(result.accountId)}`}>{COPY.connectToAct}</ButtonLink>
+              ) : null}
+            </div>
+          ) : null}
+          {multiSignature ? <RefusalCard text={renderRefusal({ code: "key_type", params: {} })} /> : null}
+          {missing.length > 0 ? (
+            <p className={styles.partial} role="status">
+              <span className={styles.partialMark} aria-hidden="true" />
+              Couldn&apos;t read {joinList(missing)}. Findings below still stand.
+            </p>
+          ) : null}
+          {result.findings.length === 0 && missing.length === 0 ? <StateMessage text={COPY.nothingFound} /> : null}
+        </>
+      }
+      footer={
+        result.findings.length > 0 && emptyLines.length > 0 ? (
           <ul className={styles.emptyLines}>
             {emptyLines.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-        ) : null}
-      </div>
-      <Inspector id={INSPECTOR_ID} view={selected} onClose={handleClose} />
-    </div>
+        ) : null
+      }
+    />
   );
 }
 
@@ -183,7 +137,7 @@ export function CheckView({ accountId, network }: CheckViewProps): ReactNode {
   if (state.status === "ready") return <Results result={state.result} />;
 
   return (
-    <div className={styles.page}>
+    <div className={boardStyles.page}>
       <Header accountId={accountId} network={network} readOnly={readOnly} />
       {state.status === "loading" ? <StateMessage text={COPY.checkLoading} tone="loading" /> : null}
       {state.status === "not_found" ? (

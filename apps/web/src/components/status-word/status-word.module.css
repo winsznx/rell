@@ -1,0 +1,57 @@
+.word {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 10px 0 9px;
+  border-radius: var(--radius-round);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mark {
+  width: 7px;
+  height: 7px;
+  flex: none;
+}
+
+.good {
+  background: var(--success-soft);
+  color: var(--ink);
+}
+
+.good .mark {
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.warn {
+  background: var(--warning-soft);
+  color: var(--ink);
+}
+
+.warn .mark {
+  background: var(--warning);
+  transform: rotate(45deg);
+}
+
+.bad {
+  background: var(--danger-soft);
+  color: var(--ink);
+}
+
+.bad .mark {
+  background: var(--danger);
+}
+
+.quiet {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.quiet .mark {
+  width: 10px;
+  height: 0;
+  border-top: 2px dashed var(--ink-muted);
+}

@@ -1,0 +1,90 @@
+.section {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.h2 {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+}
+
+.list li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: 9px;
+  background: var(--danger);
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-round);
+  font-size: var(--text-meta);
+  font-weight: 500;
+}
+
+.threats {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+
+.threat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 6px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.threat dt {
+  font-weight: 600;
+}
+
+.threat dd {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 640px) {
+  .threat {
+    grid-template-columns: 1fr;
+  }
+}
