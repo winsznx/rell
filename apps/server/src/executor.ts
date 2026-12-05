@@ -13,7 +13,7 @@ import {
   checkSlippage,
   formatHbar,
 } from "@rell/core";
-import { decisions, spendLedger, steps as stepsTable } from "@rell/db";
+import { decisions, hcsRecords, spendLedger, steps as stepsTable } from "@rell/db";
 import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, quoteV1 } from "@rell/hedera";
 import { type StepExpectation, type VerifyContext, decodeTransaction, planFor, verifyTransaction } from "@rell/verify";
 import { and, eq } from "drizzle-orm";
@@ -140,10 +140,6 @@ export async function buildNextStep(deps: DecisionDeps, owner: SessionOwner, dec
     return { refused: error.refusal };
   }
 
-  if (done === 0 && row.state === "proposed") {
-    await deps.audit.write("scout", draft({ t: "approved", d: row.id, acct, kind: finding.kind, action: candidate.id, amt: candidate.params.amountIn ?? null, min: candidate.params.amountOutMin ?? null, owner: true }));
-  }
-
   for (const stale of steps.filter((s) => s.state === "awaiting_signature")) {
     await deps.store.db.update(stepsTable).set({ state: "expired", result: stamp(stale, "expired") }).where(eq(stepsTable.id, stale.id));
   }
@@ -152,6 +148,10 @@ export async function buildNextStep(deps: DecisionDeps, owner: SessionOwner, dec
   const check = verifyTransaction(tx, expectation, verifyContext(row.id, owner));
   if (!check.ok) throw new Error(`Built transaction failed its own verifier: ${check.problems.join("; ")}`);
   const bytes = tx.toBytes();
+  const alreadyApproved = (await deps.store.db.select({ id: hcsRecords.id }).from(hcsRecords).where(and(eq(hcsRecords.decisionId, row.id), eq(hcsRecords.type, "approved"))).limit(1)).length > 0;
+  if (!alreadyApproved) {
+    await deps.audit.write("scout", draft({ t: "approved", d: row.id, acct, kind: finding.kind, action: candidate.id, amt: candidate.params.amountIn ?? null, min: candidate.params.amountOutMin ?? null, owner: true }));
+  }
   const validStart = Number(tx.transactionId?.validStart?.seconds ?? 0);
   const validUntil = validStart + tx.transactionValidDuration;
   const stepId = `stp_${randomUUID()}`;
