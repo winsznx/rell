@@ -28,6 +28,6 @@ export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
     "form-action 'self'",
     "frame-ancestors 'none'",
   ];
-  if (apiOrigin.startsWith("https:")) directives.push("upgrade-insecure-requests");
+  if (!isDev) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
 }
