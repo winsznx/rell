@@ -141,7 +141,12 @@ export async function runScan(deps: DecisionDeps, owner: SessionOwner): Promise<
       previous.state === outcome.state &&
       previous.candidateId === outcome.candidateId &&
       JSON.stringify((previous.finding as Finding).candidates.find((c) => c.id === outcome.candidateId)?.params ?? {}) === JSON.stringify(candidate?.params ?? {});
-    if (sameAsBefore && previous && previous.expiresAt > new Date()) continue;
+    if (sameAsBefore && previous) {
+      if (previous.state === "proposed") {
+        await store.db.update(decisions).set({ expiresAt: new Date(Date.now() + PROPOSAL_TTL_MINUTES * 60_000), finding }).where(eq(decisions.id, previous.id));
+      }
+      continue;
+    }
     if (previous && OPEN_STATES.includes(previous.state as DecisionState) && previous.state !== "proposed") continue;
 
     const decisionId = `dec_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
