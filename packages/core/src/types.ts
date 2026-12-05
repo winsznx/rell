@@ -172,6 +172,8 @@ export interface CheckResult {
   evmAddress: string | null;
   balanceTinybar: string | null;
   maxAutoAssociations: number | null;
+  stakedNodeId: number | null;
+  declineReward: boolean | null;
   findings: Finding[];
   sources: Record<"account" | "airdrops" | "allowances" | "tokens" | "pools" | "quotes" | "staking", SourceState>;
   /** True when the network is mainnet: findings can be read, never signed. */
@@ -237,6 +239,10 @@ export interface Step {
   feeChargedTinybar: string | null;
   signingPath: "sign_then_submit" | "wallet_executes" | null;
   errorCode: string | null;
+  /** Amount that arrived in the owner's account, read from the mirror node record. */
+  received: { amount: string; unit: "tinybar" | "token"; tokenId: string | null; decimals: number } | null;
+  /** When the step entered each state it passed through, ISO time. */
+  stateAt: Partial<Record<DecisionState, string>>;
 }
 
 export interface Decision {

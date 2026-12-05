@@ -268,3 +268,4 @@ export function verifyTransactionBytes(bytes: Uint8Array, expected: StepExpectat
   }
   return verifyTransaction(tx, expected, ctx);
 }
+export * from "./plan.ts";

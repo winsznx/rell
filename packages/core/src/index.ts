@@ -1,4 +1,6 @@
 export * from "./types.ts";
+export * from "./api.ts";
+export * from "./network.ts";
 export * from "./refusals.ts";
 export * from "./units.ts";
 export * from "./fold.ts";

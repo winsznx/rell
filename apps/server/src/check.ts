@@ -181,7 +181,7 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
     account = await mirror.account(accountId);
   } catch (error) {
     if (error instanceof NotFoundError) {
-      return { accountId, network, checkedAt: readAt, exists: false, keyType: null, evmAddress: null, balanceTinybar: null, maxAutoAssociations: null, findings: [], sources: sources.state, readOnly: network === "mainnet" };
+      return { accountId, network, checkedAt: readAt, exists: false, keyType: null, evmAddress: null, balanceTinybar: null, maxAutoAssociations: null, stakedNodeId: null, declineReward: null, findings: [], sources: sources.state, readOnly: network === "mainnet" };
     }
     throw error;
   }
@@ -420,6 +420,8 @@ export async function checkAccount(accountId: string, options: CheckOptions): Pr
     evmAddress: account.evm_address,
     balanceTinybar: balance.toString(),
     maxAutoAssociations: account.max_automatic_token_associations,
+    stakedNodeId: account.staked_node_id,
+    declineReward: account.decline_reward,
     findings,
     sources: sources.state,
     readOnly: network === "mainnet",
