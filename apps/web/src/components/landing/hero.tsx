@@ -9,7 +9,7 @@ export function Hero(): ReactNode {
     <section className={styles.hero} aria-labelledby="hero-title">
       <Pill>✳ Checked · Explained · Signed by you</Pill>
       <h1 id="hero-title" className={styles.heroTitle}>
-        Wake your idle HBAR. Close what&apos;s left open.
+        Claim what&apos;s worth it. Close what&apos;s left open.
       </h1>
       <p className={styles.heroSub}>Rell reads your account, picks what&apos;s worth doing, and acts only after you sign.</p>
       <div id="check" className={styles.heroForm}>

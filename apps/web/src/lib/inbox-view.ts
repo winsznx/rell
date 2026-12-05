@@ -1,7 +1,7 @@
 import { renderRefusal } from "@rell/core";
 import type { Candidate, Decision, DecisionState, DecisionsResponse, Finding, FindingKind, Verdict } from "@rell/core";
 import { planOf } from "./approve-view";
-import { candidateLabel, toFindingView } from "./finding-view";
+import { candidateLabel, isActionableKind, motifFor, summaryLine, toFindingView } from "./finding-view";
 import type { FindingView } from "./finding-view";
 
 export type InboxAction =
@@ -46,6 +46,7 @@ function groupOf(decision: Decision, finding: Finding): Verdict {
 }
 
 function actionsOf(decision: Decision, finding: Finding): InboxAction[] {
+  if (!isActionableKind(finding.kind)) return [];
   const chosen = finding.candidates.find((candidate) => candidate.id === decision.candidateId);
   const chosenSignable = chosen !== undefined && planOf(finding, chosen).length > 0;
 
@@ -66,14 +67,15 @@ function actionsOf(decision: Decision, finding: Finding): InboxAction[] {
 function viewOf(decision: Decision, finding: Finding): FindingView {
   const base = toFindingView(finding);
   const refusalText = decision.refusal === null ? base.refusalText : renderRefusal(decision.refusal);
+  const group = groupOf(decision, finding);
   return {
     ...base,
     line: refusalText ?? base.line,
     refusalText,
     reason: decision.reason || base.reason,
     note: decision.ownerChoice ? "Your choice" : base.note,
-    verdict: groupOf(decision, finding),
-    motif: REFUSED.has(decision.state) || decision.state === "declined" ? "left" : base.motif,
+    verdict: group,
+    motif: motifFor(group),
   };
 }
 
@@ -90,8 +92,7 @@ export function inboxItems(response: DecisionsResponse): InboxItem[] {
 }
 
 export function inboxSummary(items: readonly InboxItem[]): string {
-  const worth = items.filter((item) => item.group === "do").length;
-  return `${worth} worth doing. ${items.length - worth} to leave alone.`;
+  return summaryLine(items.map((item) => ({ verdict: item.group })));
 }
 
 export function isModelDown(response: DecisionsResponse): boolean {

@@ -9,9 +9,9 @@ import type {
   SourceName,
   Verdict,
 } from "@rell/core";
-import { formatTimeUtc, formatUnits, hbarAbout, subtractBaseUnits } from "./format";
+import { formatTimeUtc, formatUnits, hbarAbout, hbarDisplayToTinybar, subtractBaseUnits } from "./format";
 
-export type MotifState = "open" | "closed" | "working" | "left";
+export type MotifState = "closed" | "working" | "left";
 
 export interface NumberRow {
   label: string;
@@ -70,6 +70,31 @@ const PLAN_STEPS: Partial<Record<CandidateCode, string[]>> = {
   native_stake: ["Set staking node"],
 };
 
+type RowCopy = Pick<FindingView, "title" | "line" | "note" | "value">;
+
+/** PRD 9.12 as the owner set it: an accent run for Do, a red square for refused, dashed for leave. */
+const MOTIF_BY_VERDICT: Record<Verdict, MotifState> = {
+  do: "working",
+  leave: "left",
+  refused: "closed",
+};
+
+export const FINDING_LINE_MAX_WORDS = 16;
+
+/** Nothing can be staked in this build (2.0, owner decision 2c): staking findings are shown, never acted on. */
+export function isActionableKind(kind: Finding["kind"]): boolean {
+  return kind === "airdrop" || kind === "allowance";
+}
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** Code and agent reasons appear on a row only when short (16 words); otherwise only in the inspector. Fixed 9.4 and 9.6 lines are exempt. */
+export function shortLine(text: string): string {
+  return wordCount(text) <= FINDING_LINE_MAX_WORDS ? text : "";
+}
+
 export function hbarText(tinybar: string): string {
   return `${hbarAbout(tinybar)} HBAR`;
 }
@@ -125,7 +150,7 @@ function refusalLine(finding: Finding): string | null {
   return finding.refusal === null ? null : renderRefusal(finding.refusal);
 }
 
-function airdropRow(finding: Finding, data: AirdropData): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function airdropRow(finding: Finding, data: AirdropData): RowCopy {
   const symbol = defang(data.token.symbol);
   const title = `${symbol} airdrop`;
   const amount = formatUnits(data.amount, data.token.decimals);
@@ -139,7 +164,6 @@ function airdropRow(finding: Finding, data: AirdropData): Pick<FindingView, "tit
       line: `Sells for about ${hbarAbout(quote)} HBAR. Fees about ${hbarAbout(swap.feeTinybar)}.`,
       note: data.token.reviewed ? null : "Not reviewed by SaucerSwap",
       value: `+${hbarAbout(subtractBaseUnits(quote, swap.feeTinybar))} HBAR`,
-      motif: "open",
     };
   }
   if (finding.verdict === "do" && keep !== undefined) {
@@ -148,27 +172,24 @@ function airdropRow(finding: Finding, data: AirdropData): Pick<FindingView, "tit
       line: `Reviewed token. Claiming costs about ${hbarAbout(keep.feeTinybar)} HBAR.`,
       note: null,
       value: amount,
-      motif: "open",
     };
   }
   if (finding.verdict === "do") {
     return {
       title,
-      line: finding.codeReason,
+      line: shortLine(finding.codeReason),
       note: data.token.reviewed ? null : "Not reviewed by SaucerSwap",
       value: quote === null ? null : hbarText(quote),
-      motif: "open",
     };
   }
   if (finding.refusal?.code === "fees_exceed_value") {
-    return { title, line: "Fees would eat it.", note: null, value: quote === null ? null : hbarText(quote), motif: "left" };
+    return { title, line: "Fees would eat it.", note: null, value: quote === null ? null : hbarText(quote) };
   }
   return {
     title,
-    line: refusalLine(finding) ?? finding.codeReason,
+    line: refusalLine(finding) ?? shortLine(finding.codeReason),
     note: null,
     value: quote === null ? null : hbarText(quote),
-    motif: "left",
   };
 }
 
@@ -176,7 +197,7 @@ function isStakingWorking(data: IdleHbarData): boolean {
   return data.stakedNodeId !== null && !data.declineReward;
 }
 
-function idleRow(finding: Finding, data: IdleHbarData): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function idleRow(finding: Finding, data: IdleHbarData): RowCopy {
   const title = "Spare HBAR";
   if (data.belowMinimum) {
     return {
@@ -184,7 +205,6 @@ function idleRow(finding: Finding, data: IdleHbarData): Pick<FindingView, "title
       line: `${hbarAbout(data.idleTinybar)} HBAR spare. Too small to earn back the fee. Native staking is still free.`,
       note: null,
       value: null,
-      motif: isStakingWorking(data) ? "working" : "left",
     };
   }
   if (finding.verdict === "do") {
@@ -193,7 +213,6 @@ function idleRow(finding: Finding, data: IdleHbarData): Pick<FindingView, "title
       line: `${hbarText(data.idleTinybar)} isn't earning. ${hbarText(data.reserveTinybar)} stays free.`,
       note: null,
       value: `about ${data.nativeRatePct}% a year`,
-      motif: "open",
     };
   }
   if (isStakingWorking(data) && data.stakedNodeId !== null) {
@@ -202,26 +221,24 @@ function idleRow(finding: Finding, data: IdleHbarData): Pick<FindingView, "title
       line: `Staking to node ${data.stakedNodeId}. No lock. Your HBAR stays in your account.`,
       note: null,
       value: `about ${data.nativeRatePct}% a year`,
-      motif: "working",
     };
   }
-  return { title, line: refusalLine(finding) ?? finding.codeReason, note: null, value: null, motif: "left" };
+  return { title, line: refusalLine(finding) ?? shortLine(finding.codeReason), note: null, value: null };
 }
 
-function nativeStakeRow(finding: Finding, nativeRatePct: string): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function nativeStakeRow(finding: Finding, nativeRatePct: string): RowCopy {
   if (finding.verdict !== "do") {
-    return { title: "Not staking", line: refusalLine(finding) ?? finding.codeReason, note: null, value: null, motif: "left" };
+    return { title: "Not staking", line: refusalLine(finding) ?? shortLine(finding.codeReason), note: null, value: null };
   }
   return {
     title: "Not staking",
     line: "No lock. Your HBAR stays in your account.",
     note: null,
     value: `about ${nativeRatePct}% a year`,
-    motif: "open",
   };
 }
 
-function allowanceRow(finding: Finding, data: AllowanceData): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function allowanceRow(finding: Finding, data: AllowanceData): RowCopy {
   const title = spenderName(data.spender);
   const symbol = data.token === null ? "HBAR" : defang(data.token.symbol);
   const decimals = data.token?.decimals ?? 8;
@@ -233,17 +250,16 @@ function allowanceRow(finding: Finding, data: AllowanceData): Pick<FindingView, 
       line: `Can still take up to ${limit} ${symbol}.`,
       note: null,
       value: data.reachableTinybar === null ? null : `${hbarAbout(data.reachableTinybar)} HBAR reachable`,
-      motif: "open",
     };
   }
   const keptLimit = data.unlimited ? `Unlimited ${symbol}` : `${limit} ${symbol}`;
   if (finding.verdict === "leave" && data.spender.name === "saucerswap_router" && data.lastUseDaysAgo !== null) {
-    return { title, line: `Used ${data.lastUseDaysAgo} days ago. Known router.`, note: null, value: keptLimit, motif: "left" };
+    return { title, line: `Used ${data.lastUseDaysAgo} days ago. Known router.`, note: null, value: keptLimit };
   }
-  return { title, line: refusalLine(finding) ?? finding.codeReason, note: null, value: keptLimit, motif: "left" };
+  return { title, line: refusalLine(finding) ?? shortLine(finding.codeReason), note: null, value: keptLimit };
 }
 
-function rowOf(finding: Finding): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function rowOf(finding: Finding): RowCopy {
   const { data } = finding;
   if (finding.kind === "native_stake" && (data.kind === "native_stake" || data.kind === "idle_hbar")) {
     return nativeStakeRow(finding, data.nativeRatePct);
@@ -286,6 +302,8 @@ function inputValue(finding: Finding, value: string, unit: string): string {
     const symbol = finding.data.kind === "airdrop" ? ` ${defang(finding.data.token.symbol)}` : "";
     return `${formatUnits(value, Number(baseUnits[1]))}${symbol}`;
   }
+  const tinybar = unit === "HBAR" ? hbarDisplayToTinybar(value) : null;
+  if (tinybar !== null) return `${hbarAbout(tinybar)} HBAR`;
   return `${value} ${unit}`.trim();
 }
 
@@ -329,10 +347,12 @@ function tokenTextOf(finding: Finding): TokenText | null {
 }
 
 export function toFindingView(finding: Finding): FindingView {
+  const row = rowOf(finding);
   return {
     id: finding.id,
-    ...rowOf(finding),
+    ...row,
     verdict: finding.verdict,
+    motif: MOTIF_BY_VERDICT[finding.verdict],
     reason: finding.codeReason,
     numbers: numbersOf(finding),
     rateLine: rateLineOf(finding),
@@ -344,7 +364,19 @@ export function toFindingView(finding: Finding): FindingView {
   };
 }
 
-export function summaryLine(findings: readonly Finding[]): string {
-  const worth = findings.filter((finding) => finding.verdict === "do").length;
-  return `${worth} worth doing. ${findings.length - worth} to leave alone.`;
+export function motifFor(verdict: Verdict): MotifState {
+  return MOTIF_BY_VERDICT[verdict];
+}
+
+/** "{n} worth doing. {l} to leave. {r} refused." A zero clause after the first is dropped. */
+export function summaryFromCounts(worth: number, leave: number, refused: number): string {
+  const clauses = [`${worth} worth doing.`];
+  if (leave > 0) clauses.push(`${leave} to leave.`);
+  if (refused > 0) clauses.push(`${refused} refused.`);
+  return clauses.join(" ");
+}
+
+export function summaryLine(findings: readonly { verdict: Verdict }[]): string {
+  const count = (verdict: Verdict): number => findings.filter((finding) => finding.verdict === verdict).length;
+  return summaryFromCounts(count("do"), count("leave"), count("refused"));
 }

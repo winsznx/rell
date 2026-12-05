@@ -26,7 +26,7 @@ export function FindingRow({ view, selected, inspectorId, onWhy, actions, compac
       </span>
       <div className={styles.body}>
         <h3 className={styles.title}>{view.title}</h3>
-        <p className={styles.line}>{view.line}</p>
+        {view.line ? <p className={styles.line}>{view.line}</p> : null}
         {view.note ? <p className={styles.note}>{view.note}</p> : null}
       </div>
       <p className={`${styles.value} tabular`}>{view.value}</p>

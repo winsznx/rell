@@ -19,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rell for Hedera. Wake idle HBAR, close open approvals.",
+  title: "Rell for Hedera. Claim what's worth it, close open approvals.",
   description: "Rell checks your Hedera account, picks what's worth doing, and does it once you approve.",
 };
 

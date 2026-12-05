@@ -31,7 +31,7 @@ function savedChecks(): CheckResult[] {
 
 test("landing", async ({ page }, testInfo) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Wake your idle HBAR. Close what's left open." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Claim what's worth it. Close what's left open." })).toBeVisible();
   await capture(page, testInfo, "landing");
 });
 

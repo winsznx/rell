@@ -7,7 +7,7 @@ export function FinalBlock(): ReactNode {
   return (
     <section className={`${styles.section} ${styles.final}`} aria-labelledby="final-title">
       <h2 id="final-title" className={styles.h2}>
-        Nothing idle. Nothing left open by accident.
+        Nothing left open by accident.
       </h2>
       <p className={styles.finalLine}>Check an account in seconds. Sign only what you agree with.</p>
       <ButtonLink href="#check">Check my account</ButtonLink>

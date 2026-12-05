@@ -14,7 +14,8 @@ interface HeroStageProps {
 export function HeroStage({ check, views, lureName }: HeroStageProps): ReactNode {
   const sources = Object.values(check.sources);
   const read = sources.filter((state) => state === "ok").length;
-  const worth = views.find((view) => view.verdict === "do");
+  const approvalIds = new Set(check.findings.filter((finding) => finding.kind === "allowance" && finding.verdict === "do").map((finding) => finding.id));
+  const approval = views.find((view) => approvalIds.has(view.id));
 
   return (
     <section className={styles.stage} aria-label="A saved check">
@@ -27,11 +28,12 @@ export function HeroStage({ check, views, lureName }: HeroStageProps): ReactNode
               <p className={styles.floatMeta}>{lureName}</p>
             </div>
           ) : null}
-          {worth !== undefined ? (
+          {approval !== undefined ? (
             <div className={styles.floatCard}>
               <Tag kind="do" />
-              <p className={styles.floatTitle}>{worth.title}</p>
-              {worth.value ? <p className={`${styles.floatMeta} tabular`}>{worth.value}</p> : null}
+              <p className={styles.floatTitle}>Approval still open</p>
+              <p className={styles.floatMeta}>{approval.title}</p>
+              {approval.value ? <p className={`${styles.floatMeta} tabular`}>{approval.value}</p> : null}
             </div>
           ) : null}
         </div>

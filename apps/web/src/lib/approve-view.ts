@@ -4,7 +4,7 @@ import { planFor, stepName } from "@rell/verify";
 import type { StepExpectation } from "@rell/verify";
 import type { RunEntry, RunTone } from "@/components/run-record/run-record";
 import type { StepperItem } from "@/components/stepper/stepper";
-import { formatTimeUtc, formatUnits, hbarAbout, hbarExact, sumBaseUnits } from "./format";
+import { formatTimeUtc, formatUnits, hbarAbout, hbarExact, hbarFloor, sumBaseUnits } from "./format";
 import { candidateLabel, spenderName, toFindingView } from "./finding-view";
 import { hashscanTransactionUrl } from "./hashscan";
 
@@ -136,7 +136,7 @@ function tradeOf(finding: Finding, candidate: Candidate | undefined, steps: Step
   const minOut = steps.find((step) => step.kind === "swap")?.minOut ?? candidate.params["amountOutMin"] ?? null;
   return {
     give: tokenAmount(finding, amountIn),
-    getAtLeast: minOut === null ? "Set when built" : `${hbarExact(minOut)} HBAR`,
+    getAtLeast: minOut === null ? "Set when built" : `${hbarFloor(minOut)} HBAR`,
   };
 }
 

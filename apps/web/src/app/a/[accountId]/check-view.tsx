@@ -13,8 +13,9 @@ import { NetworkBadge } from "@/components/network-badge/network-badge";
 import { RefusalCard } from "@/components/refusal-card/refusal-card";
 import { StateMessage } from "@/components/state-message/state-message";
 import { accountNotFound, COPY } from "@/lib/copy";
-import { summaryLine, toFindingView } from "@/lib/finding-view";
+import { isActionableKind, summaryLine, toFindingView } from "@/lib/finding-view";
 import { formatDateTimeUtc } from "@/lib/format";
+import { reviewHref } from "@/lib/review-href";
 import { useCheck } from "@/lib/use-check";
 import styles from "./check-view.module.css";
 
@@ -58,11 +59,6 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-function reviewHref(result: CheckResult, findingId: string): string {
-  const base = `/a/${encodeURIComponent(result.accountId)}/review/${encodeURIComponent(findingId)}`;
-  return result.network === "testnet" ? base : `${base}?network=${result.network}`;
-}
-
 function emptyKindLines(result: CheckResult): string[] {
   const kinds = new Set(result.findings.map((finding) => finding.kind));
   const lines: string[] = [];
@@ -80,8 +76,8 @@ function Results({ result }: { result: CheckResult }): ReactNode {
       view: toFindingView(finding),
       group: finding.verdict,
       actions:
-        canReview && finding.verdict === "do" ? (
-          <ButtonLink href={reviewHref(result, finding.id)} variant="secondary" size="compact">
+        canReview && finding.verdict === "do" && isActionableKind(finding.kind) ? (
+          <ButtonLink href={reviewHref(result.accountId, finding.id, result.network)} variant="secondary" size="compact">
             Review the plan
           </ButtonLink>
         ) : null,

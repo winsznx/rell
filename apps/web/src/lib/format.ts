@@ -2,26 +2,44 @@ import { formatHbar, toBigInt } from "@rell/core";
 
 const GROUPING = new Intl.NumberFormat("en-US", { useGrouping: true, maximumFractionDigits: 0 });
 
+export type Rounding = "round" | "floor";
+
 /**
- * Formats an integer base-unit string by its decimals, truncating rather than
- * rounding so a shown minimum is never above the real one.
+ * Formats an integer base-unit string by its decimals at two decimal places (owner decision, 2c).
+ * `floor` is for minimums, so a shown "at least" is never above the real one. Tokens without
+ * decimals stay whole.
  */
-export function formatUnits(value: string, decimals: number): string {
-  const negative = value.startsWith("-");
-  const digits = (negative ? value.slice(1) : value).replace(/^0+(?=\d)/, "");
-  const padded = digits.padStart(decimals + 1, "0");
-  const whole = padded.slice(0, padded.length - decimals);
-  const fraction = decimals > 0 ? padded.slice(padded.length - decimals) : "";
-  const maxFraction = whole === "0" ? 4 : 2;
-  const shownFraction = fraction.slice(0, maxFraction).replace(/0+$/, "");
-  const wholeText = GROUPING.format(BigInt(whole));
+export function formatUnits(value: string, decimals: number, rounding: Rounding = "round"): string {
+  const raw = toBigInt(value, "amount");
+  const negative = raw < 0n;
+  const abs = negative ? -raw : raw;
   const sign = negative ? "-" : "";
-  return shownFraction.length > 0 ? `${sign}${wholeText}.${shownFraction}` : `${sign}${wholeText}`;
+  if (decimals === 0) return `${sign}${GROUPING.format(abs)}`;
+  const scale = 10n ** BigInt(decimals);
+  const cents = decimals >= 2 ? scale / 100n : 1n;
+  const hundredths = decimals >= 2 ? (rounding === "round" ? (abs + cents / 2n) / cents : abs / cents) : abs * 10n ** BigInt(2 - decimals);
+  const whole = hundredths / 100n;
+  const fraction = (hundredths % 100n).toString().padStart(2, "0");
+  return `${sign}${GROUPING.format(whole)}.${fraction}`;
 }
 
-/** Rounded to 0.01 HBAR, the same rounding refusal text uses. */
+/** Estimates: rounded to 0.01 HBAR. */
 export function hbarAbout(tinybar: string): string {
-  return formatHbar(toBigInt(tinybar, "tinybar"), "about");
+  return formatUnits(tinybar, 8, "round");
+}
+
+/** Minimums: truncated to 0.01 HBAR. */
+export function hbarFloor(tinybar: string): string {
+  return formatUnits(tinybar, 8, "floor");
+}
+
+/** Converts a decimal HBAR string as the server prints it ("76,295.95038291") to tinybar, or null. */
+export function hbarDisplayToTinybar(text: string): string | null {
+  const value = text.replaceAll(",", "");
+  const match = /^(-?)(\d+)(?:\.(\d{1,8}))?$/.exec(value);
+  if (match === null) return null;
+  const [, sign = "", whole = "0", fraction = ""] = match;
+  return `${sign}${(BigInt(whole) * 100_000_000n + BigInt(fraction.padEnd(8, "0"))).toString()}`;
 }
 
 /** Every significant decimal, for minimums and charged fees that must match the record. */

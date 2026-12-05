@@ -18,6 +18,14 @@ test("check the demo account read only", async ({ page }, testInfo) => {
   await expect(page.getByText(/^Sells for about .* HBAR\. Fees about .*\.$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Connect to act" })).toBeVisible();
   await capture(page, testInfo, "findings-live");
+
+  await page.getByRole("button", { name: /^Refused/ }).click();
+  await expect(page.getByText("Looks like a trap. It pushes you to a site or a reward. Never type your recovery phrase.")).toBeVisible();
+  await capture(page, testInfo, "findings-refused-open");
+
+  await page.getByRole("button", { name: "Why: SAUCE airdrop" }).click();
+  await expect(page.getByRole("complementary", { name: "Why" })).toBeVisible();
+  await capture(page, testInfo, "findings-why-sauce");
 });
 
 test("connect without a wallet project says so", async ({ page }, testInfo) => {

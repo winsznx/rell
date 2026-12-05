@@ -12,7 +12,7 @@ import { Tag } from "@/components/tag/tag";
 import { checkHref } from "@/lib/account-id";
 import { planOf, toApprovePreview } from "@/lib/approve-view";
 import { accountNotFound, COPY } from "@/lib/copy";
-import { toFindingView } from "@/lib/finding-view";
+import { isActionableKind, toFindingView } from "@/lib/finding-view";
 import { useCheck } from "@/lib/use-check";
 import styles from "./review-screen.module.css";
 
@@ -24,6 +24,7 @@ interface ReviewScreenProps {
 }
 
 function signableCandidate(finding: Finding, candidateId: string | null): Candidate | undefined {
+  if (!isActionableKind(finding.kind)) return undefined;
   const signable = finding.candidates.filter((candidate) => planOf(finding, candidate).length > 0);
   if (candidateId !== null) return signable.find((candidate) => candidate.id === candidateId);
   return signable.toSorted((a, b) => a.safetyRank - b.safetyRank)[0];
@@ -39,7 +40,7 @@ function NoPlan({ finding, backHref }: { finding: Finding; backHref: string }): 
         {view.refusalText === null ? <p className={styles.line}>{view.line}</p> : <RefusalCard text={view.refusalText} />}
       </div>
       <div className={styles.actions}>
-        {view.verdict === "do" && finding.network === "testnet" ? (
+        {view.verdict === "do" && finding.network === "testnet" && isActionableKind(finding.kind) ? (
           <ButtonLink href={`/connect?account=${encodeURIComponent(finding.accountId)}`}>{COPY.connectToAct}</ButtonLink>
         ) : null}
         <ButtonLink href={backHref} variant="secondary">

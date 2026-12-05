@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./landing.module.css";
 
-const PARTNERS = ["Hedera", "SaucerSwap", "Stader"];
+const PARTNERS = ["Hedera", "SaucerSwap"];
 
 export function PartnerStrip(): ReactNode {
   return (

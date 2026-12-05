@@ -35,13 +35,6 @@
   opacity: 1;
 }
 
-.motif[data-state="open"] .square {
-  opacity: 1;
-  fill: var(--surface);
-  stroke: var(--ink);
-  stroke-width: 1.5px;
-}
-
 .motif[data-state="closed"] .square {
   opacity: 1;
   fill: var(--danger);

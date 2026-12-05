@@ -3,7 +3,6 @@ import type { MotifState } from "@/lib/finding-view";
 import styles from "./motif.module.css";
 
 const LABEL: Record<MotifState, string> = {
-  open: "Still open",
   closed: "Closed",
   working: "Put to work",
   left: "Left alone",
@@ -20,14 +19,14 @@ const SQUARE = 7;
 const STROKE = 2;
 
 /**
- * One account line (PRD 9.12). Solid ink ending in an open square is still open,
- * a red square is closed, an accent run is put to work, dashed grey is left alone.
+ * One account line (PRD 9.12): an accent run for Do, a line ending in a red square for refused or
+ * closed, dashed grey for left alone.
  */
 export function Motif({ state, width = 48, labelled = false }: MotifProps): ReactNode {
   const mid = HEIGHT / 2;
   const split = Math.round(width * 0.45);
-  const inkWidth = { open: width - SQUARE - 1, closed: Math.round(width * 0.6), working: split, left: 0 }[state];
-  const squareX = state === "closed" ? inkWidth : width - SQUARE - 0.5;
+  const inkWidth = { closed: Math.round(width * 0.6), working: split, left: 0 }[state];
+  const squareX = state === "closed" ? inkWidth : width - SQUARE;
   const accentWidth = state === "working" ? width - split : 0;
 
   const ink: CSSProperties = { width: inkWidth };

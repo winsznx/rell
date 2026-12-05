@@ -466,7 +466,7 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
   align-items: start;
   margin-top: 48px;
@@ -480,11 +480,6 @@
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-card);
-}
-
-.cardLifted {
-  transform: translateY(-16px);
-  box-shadow: var(--shadow-float);
 }
 
 .cardTitle {
@@ -743,10 +738,6 @@
 
   .cards {
     grid-template-columns: 1fr;
-  }
-
-  .cardLifted {
-    transform: none;
   }
 }
 

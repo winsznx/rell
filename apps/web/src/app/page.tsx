@@ -10,7 +10,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { PartnerStrip } from "@/components/landing/partner-strip";
 import { RefusalSection } from "@/components/landing/refusal-section";
-import { ThreeCards } from "@/components/landing/three-cards";
+import { CheckingCards } from "@/components/landing/checking-cards";
 import styles from "@/components/landing/landing.module.css";
 import { checkHref } from "@/lib/account-id";
 import { auditSummary } from "@/lib/audit-summary";
@@ -41,7 +41,7 @@ export default async function LandingPage(): Promise<ReactNode> {
           <HeroStage check={check} views={views} lureName={refusal?.title ?? null} />
           <PartnerStrip />
           <HowItRuns audit={audit} />
-          <ThreeCards check={check} views={views} />
+          <CheckingCards check={check} views={views} />
           <RefusalSection refusal={refusal} />
           <Faq />
           <FinalBlock />
