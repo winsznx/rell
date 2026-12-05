@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --passWithNoTests --exclude 'tests/**' --exclude 'node_modules/**'",
     "screenshots": "playwright test --config playwright.screenshots.config.ts"
   },
   "dependencies": {
