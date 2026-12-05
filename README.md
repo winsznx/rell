@@ -6,7 +6,7 @@ Pending airdrops and open approvals. One agent proposes, a second can veto,
 code holds the limits, you sign, and every decision and refusal lands on the Hedera
 Consensus Service. Rell never holds your key.
 
-Live: https://<domain> · Audit topic: 0.0.11744440 · Demo: <video link>
+Live: https://rell-seven.vercel.app · Audit topic: 0.0.11744440 · Demo: <video link>
 
 [![CI](https://github.com/winsznx/rell/actions/workflows/ci.yml/badge.svg)](https://github.com/winsznx/rell/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -56,9 +56,14 @@ All rows are Hedera testnet transactions. Open any of them on HashScan. The acco
 | Swap 100 SAUCE for 1.79109248 HBAR, minimum 1.77318155, router allowance 0 afterwards | [`0.0.11744099@1796467965.843427169`](https://hashscan.io/testnet/transaction/0.0.11744099@1796467965.843427169) | 1.63692728 HBAR |
 | Approve 1 HBAR allowance, then revoke it | [approve `0.0.11744099@1796468002.320793592`](https://hashscan.io/testnet/transaction/0.0.11744099@1796468002.320793592), [revoke `0.0.11744099@1796468011.512037072`](https://hashscan.io/testnet/transaction/0.0.11744099@1796468011.512037072) | |
 | Create a lure test token `0.0.11744184` and airdrop it to the demo owner | [`0.0.11743902@1796468101.731922283`](https://hashscan.io/testnet/transaction/0.0.11743902@1796468101.731922283) | 22.10530968 HBAR |
-| First action executed through Rell itself: owner chose to revoke a builder-seeded 5 HBAR router allowance | [`0.0.11744099@1796470157.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099@1796470157.000000000) | 1.12065744 HBAR |
+| Revoke through Rell: owner chose to revoke a builder-seeded 5 HBAR router allowance | [`0.0.11744099@1796470157.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099@1796470157.000000000) | 1.12065744 HBAR |
+| Agent-decided claim and swap through the deployed app, step 1: claim 1,340 SAUCE | [`0.0.11744099@1796482977.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099@1796482977.000000000) | 0.02260158 HBAR |
+| Step 2: approve exactly 1,340 SAUCE to the router | [`0.0.11744099@1796482988.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099@1796482988.000000000) | 1.13007969 HBAR |
+| Step 3: swap on SaucerSwap V1, 24.04456553 HBAR received, router allowance 0 afterwards | [`0.0.11744099@1796482999.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099@1796482999.000000000) | 1.67173248 HBAR |
 
-The rows above the last one are feasibility scripts in `scripts/feasibility/`, run by the builder before the app existed. They proved the claim, approve, swap and revoke paths work on testnet. The last row went through the full app path. The owner chose revoke, a test signer signed after verifying the transaction bytes, the server verified the signature and checked again, submitted, and read the result back. Its HCS records are sequences 5 (owner choice), 6 to 8 (approval records, written three times by a bug that is since fixed), 9 (submitted) and 10 (executed). `pnpm verify:audit` passes and reports the repeated approvals as harmless.
+The first seven rows are feasibility scripts in `scripts/feasibility/`, run by the builder before the app existed. They proved the claim, approve, swap and revoke paths work on testnet. The revoke row went through the full app path. The owner chose revoke, a test signer signed after verifying the transaction bytes, the server verified the signature and checked again, submitted, and read the result back. Its HCS records are sequences 5 (owner choice), 6 to 8 (approval records, written three times by a bug that is since fixed), 9 (submitted) and 10 (executed). `pnpm verify:audit` passes and reports the repeated approvals as harmless.
+
+The last three rows are the qualifying DeFi action, decided by the agents on the deployed backend. Scout (`gpt-6-luna`) proposed claim and swap for a builder-seeded SAUCE airdrop (HCS sequence 17), and Checker, without seeing Scout's choice, picked the same option (sequence 18). The owner approved (19), and each step was signed by the test signer after it verified the bytes against the card, then re-checked and submitted by the server (20 to 25). The swap's minimum came from the card, and the fresh quote passed the slippage guard before sending.
 
 Audit topic: [`0.0.11744440`](https://hashscan.io/testnet/topic/0.0.11744440). It has no admin key and its submit key is a 1-of-2 list of Scout and Checker. Sequences 1 and 2 are the agents' identity records.
 
@@ -371,7 +376,7 @@ Stated plainly so you can judge the build.
 - The second price check uses GeckoTerminal on mainnet reads (measured: 0.93% gap for 1,000 SAUCE on 5 December). GeckoTerminal does not index testnet tokens, so on testnet only tokens SaucerSwap reviewed can be sold, and unreviewed ones are refused as `unknown_token`.
 - Wallet connection is not wired in the web app, and HashPack signing has not been run. The test signer (`scripts/ops/drive.ts`) signs the way a wallet does, and the browser-side byte check is not called yet.
 - x402 is not part of this build. Rell does not pay for data. Settling on Hedera mainnet would break the rule that mainnet is read only, and no third party sells this data on testnet.
-- Not deployed yet. The live link above is a placeholder.
+- Deployed: web on Vercel (https://rell-seven.vercel.app), backend and worker on a shared Linux host behind HTTPS. See [docs/runbook.md](docs/runbook.md).
 - Rell's daily limit is enforced by Rell's code and your wallet prompt. The network does not enforce it.
 - Rell cannot promise a token keeps its price between approval and execution. It can only refuse a fill below the shown minimum.
 - It cannot protect against a flaw in SaucerSwap contracts, and it cannot recover money already taken.
