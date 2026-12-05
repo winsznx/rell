@@ -4,18 +4,22 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { ApproveSheet } from "@/components/approve-sheet/approve-sheet";
 import { Button, ButtonLink } from "@/components/button/button";
-import { NetworkBadge } from "@/components/network-badge/network-badge";
+import { Receipt } from "@/components/receipt/receipt";
+import { SheetPlaceholder, SheetScreen } from "@/components/sheet-screen/sheet-screen";
 import { StateMessage } from "@/components/state-message/state-message";
 import { toApproveView } from "@/lib/approve-view";
 import { COPY } from "@/lib/copy";
+import { isReceiptState, toReceiptView } from "@/lib/receipt-view";
 import { useDecision } from "@/lib/use-decision";
 import type { DecisionLoad } from "@/lib/use-decision";
-import styles from "./approve-screen.module.css";
 
 const INBOX_HREF = "/me";
 
-function ReadySheet({ load }: { load: Extract<DecisionLoad, { status: "ready" }> }): ReactNode {
-  const view = useMemo(() => toApproveView(load.decision, load.finding), [load.decision, load.finding]);
+function DecisionSheet({ load }: { load: Extract<DecisionLoad, { status: "ready" }> }): ReactNode {
+  const { decision, finding } = load;
+  const receipt = useMemo(() => (isReceiptState(decision.state) ? toReceiptView(decision, finding) : null), [decision, finding]);
+  const view = useMemo(() => toApproveView(decision, finding), [decision, finding]);
+  if (receipt !== null) return <Receipt view={receipt} backHref={INBOX_HREF} />;
   return <ApproveSheet view={view} cancelHref={INBOX_HREF} />;
 }
 
@@ -23,12 +27,11 @@ export function ApproveScreen({ decisionId }: { decisionId: string }): ReactNode
   const { load, retry } = useDecision(decisionId);
 
   return (
-    <main className={styles.screen}>
+    <SheetScreen>
       {load.status === "ready" ? (
-        <ReadySheet load={load} />
+        <DecisionSheet load={load} />
       ) : (
-        <section className={styles.placeholder} aria-label="Approve">
-          <NetworkBadge network="testnet" readOnly={false} />
+        <SheetPlaceholder network="testnet" label="Approve">
           {load.status === "loading" ? <StateMessage text={COPY.checkLoading} tone="loading" asHeading /> : null}
           {load.status === "signed_out" ? (
             <StateMessage text={COPY.connectWallet} asHeading>
@@ -47,8 +50,8 @@ export function ApproveScreen({ decisionId }: { decisionId: string }): ReactNode
               </div>
             </StateMessage>
           ) : null}
-        </section>
+        </SheetPlaceholder>
       )}
-    </main>
+    </SheetScreen>
   );
 }

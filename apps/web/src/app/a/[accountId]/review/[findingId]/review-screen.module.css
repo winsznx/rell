@@ -1,0 +1,27 @@
+.finding {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  padding-top: 18px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  font-size: 17px;
+  color: var(--ink-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+}

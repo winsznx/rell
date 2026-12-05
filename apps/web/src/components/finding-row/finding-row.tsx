@@ -8,18 +8,19 @@ import styles from "./finding-row.module.css";
 interface FindingRowProps {
   view: FindingView;
   selected: boolean;
-  inspectorId: string;
-  onWhy: (findingId: string, trigger: HTMLButtonElement) => void;
+  inspectorId?: string;
+  onWhy?: (findingId: string, trigger: HTMLButtonElement) => void;
   actions?: ReactNode;
+  compact?: boolean;
 }
 
-export function FindingRow({ view, selected, inspectorId, onWhy, actions }: FindingRowProps): ReactNode {
+export function FindingRow({ view, selected, inspectorId, onWhy, actions, compact = false }: FindingRowProps): ReactNode {
   function handleWhy(event: MouseEvent<HTMLButtonElement>): void {
-    onWhy(view.id, event.currentTarget);
+    onWhy?.(view.id, event.currentTarget);
   }
 
   return (
-    <li className={`${styles.row} ${selected ? styles.selected : ""}`}>
+    <li className={`${styles.row} ${selected ? styles.selected : ""} ${compact ? styles.compact : ""}`}>
       <span className={styles.mark}>
         <Motif state={view.motif} width={40} />
       </span>
@@ -32,19 +33,23 @@ export function FindingRow({ view, selected, inspectorId, onWhy, actions }: Find
       <span className={styles.tag}>
         <Tag kind={view.verdict} />
       </span>
-      <span className={styles.why}>
-        {actions}
-        <Button
-          variant="secondary"
-          size="compact"
-          onClick={handleWhy}
-          aria-expanded={selected}
-          aria-controls={inspectorId}
-          aria-label={`Why: ${view.title}`}
-        >
-          Why
-        </Button>
-      </span>
+      {onWhy || actions ? (
+        <span className={styles.why}>
+          {actions}
+          {onWhy ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={handleWhy}
+              aria-expanded={selected}
+              aria-controls={inspectorId}
+              aria-label={`Why: ${view.title}`}
+            >
+              Why
+            </Button>
+          ) : null}
+        </span>
+      ) : null}
     </li>
   );
 }

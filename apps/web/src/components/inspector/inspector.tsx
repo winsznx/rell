@@ -75,6 +75,25 @@ export function Inspector({ id, view, onClose }: InspectorProps): ReactNode {
               </section>
             ) : null}
 
+            {view.token ? (
+              <section className={styles.block}>
+                <h3 className={styles.label}>Token</h3>
+                <dl className={styles.numbers}>
+                  <div className={styles.number}>
+                    <dt className={styles.numberLabel}>{view.token.name}</dt>
+                    <dd className={`${styles.numberValue} mono`}>{view.token.tokenId}</dd>
+                    <dd className={styles.numberSource}>Symbol {view.token.symbol}</dd>
+                  </div>
+                  {view.token.memo ? (
+                    <div className={styles.number}>
+                      <dt className={styles.numberLabel}>Memo</dt>
+                      <dd className={styles.memo}>{view.token.memo}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </section>
+            ) : null}
+
             {view.risk.length > 0 ? (
               <section className={styles.block}>
                 <h3 className={styles.label}>Risk</h3>

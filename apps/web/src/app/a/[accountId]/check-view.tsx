@@ -67,6 +67,11 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+function reviewHref(result: CheckResult, findingId: string): string {
+  const base = `/a/${encodeURIComponent(result.accountId)}/review/${encodeURIComponent(findingId)}`;
+  return result.network === "testnet" ? base : `${base}?network=${result.network}`;
+}
+
 function emptyKindLines(result: CheckResult): string[] {
   const kinds = new Set(result.findings.map((finding) => finding.kind));
   const lines: string[] = [];
@@ -87,6 +92,7 @@ function Results({ result }: { result: CheckResult }): ReactNode {
 
   const selected = selectedId === null ? null : (views.get(selectedId)?.view ?? null);
   const multiSignature = MULTI_SIGNATURE.has(result.keyType);
+  const canReview = !result.readOnly && !multiSignature;
   const canAct = !result.readOnly && !multiSignature && result.findings.some((finding) => finding.verdict === "do");
   const missing = downSources(result);
   const emptyLines = emptyKindLines(result);
@@ -142,6 +148,13 @@ function Results({ result }: { result: CheckResult }): ReactNode {
                       selected={finding.id === selectedId}
                       inspectorId={INSPECTOR_ID}
                       onWhy={handleWhy}
+                      actions={
+                        canReview && finding.verdict === "do" ? (
+                          <ButtonLink href={reviewHref(result, finding.id)} variant="secondary" size="compact">
+                            Review the plan
+                          </ButtonLink>
+                        ) : null
+                      }
                     />
                   );
                 })}

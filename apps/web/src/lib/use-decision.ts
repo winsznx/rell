@@ -24,7 +24,7 @@ async function loadDecision(decisionId: string, signal: AbortSignal): Promise<De
     return { status: "ready", decision, finding };
   } catch (cause) {
     if (isAbort(cause)) throw cause;
-    if (cause instanceof ApiError && (cause.code === "not_owner" || cause.status === 401)) return { status: "signed_out" };
+    if (cause instanceof ApiError && (cause.code === "not_owner" || cause.code === "unauthorized" || cause.status === 401)) return { status: "signed_out" };
     if (cause instanceof ApiError) return { status: "down" };
     throw cause;
   }

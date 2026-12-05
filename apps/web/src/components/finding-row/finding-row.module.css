@@ -74,12 +74,32 @@
   justify-self: end;
 }
 
-@media (max-width: 640px) {
+.compact {
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  grid-template-areas: "mark body value tag";
+  column-gap: 14px;
+  padding: 14px 16px;
+}
+
+.compact .title {
+  font-size: 15px;
+}
+
+.compact .line {
+  font-size: 14px;
+}
+
+.compact .tag {
+  min-width: 0;
+}
+
+@container finding-list (max-width: 600px) {
   .row {
     grid-template-columns: 40px minmax(0, 1fr) auto;
     grid-template-areas:
       "mark body tag"
-      ". value why";
+      ". value value"
+      ". why why";
     column-gap: 12px;
     row-gap: 10px;
     padding: 16px 14px 16px 12px;
@@ -94,5 +114,21 @@
     justify-self: start;
     text-align: left;
     white-space: normal;
+  }
+
+  .value:empty {
+    display: none;
+  }
+
+  .why {
+    justify-self: start;
+    flex-wrap: wrap;
+  }
+
+  .compact {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mark body tag"
+      ". value value";
   }
 }

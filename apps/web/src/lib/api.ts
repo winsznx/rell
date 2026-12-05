@@ -1,24 +1,29 @@
-import type { CheckResult, Decision, Network, OwnerLimits, Step } from "@rell/core";
 import type {
-  AgentIdentity,
+  AgentsResponse,
   ApiErrorBody,
   ApiErrorCode,
-  AuditRecord,
+  AuditResponse,
   AuthChallenge,
   AuthChallengeRequest,
   AuthSession,
   AuthVerifyRequest,
   BuiltStep,
+  CheckResult,
   ChoiceRequest,
+  Decision,
   DecisionsResponse,
-  DependencyStatus,
-  HoldingsExitRequest,
+  HoldingsResponse,
+  LimitsResponse,
   LimitsUpdateRequest,
-  ScanStarted,
+  Network,
+  ProofResponse,
+  ScanResponse,
   SignatureRequest,
+  StatusResponse,
+  StepResult,
   TelegramLink,
   WalletSubmittedRequest,
-} from "./api-types";
+} from "@rell/core";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
 
@@ -95,8 +100,8 @@ export function verifyAuth(body: AuthVerifyRequest): Promise<AuthSession> {
   return request<AuthSession>("/api/auth/verify", { method: "POST", body });
 }
 
-export function startScan(): Promise<ScanStarted> {
-  return request<ScanStarted>("/api/scans", { method: "POST", body: {} });
+export function startScan(): Promise<ScanResponse> {
+  return request<ScanResponse>("/api/scans", { method: "POST", body: {} });
 }
 
 export function listDecisions(signal?: AbortSignal): Promise<DecisionsResponse> {
@@ -112,55 +117,57 @@ export function buildNextStep(decisionId: string): Promise<BuiltStep> {
   return request<BuiltStep>(`/api/decisions/${segment(decisionId)}/steps/next`, { method: "POST", body: {} });
 }
 
-export function submitSignature(stepId: string, body: SignatureRequest): Promise<Step> {
-  return request<Step>(`/api/steps/${segment(stepId)}/signature`, { method: "POST", body });
+export function submitSignature(stepId: string, body: SignatureRequest): Promise<StepResult> {
+  return request<StepResult>(`/api/steps/${segment(stepId)}/signature`, { method: "POST", body });
 }
 
-export function recordWalletSubmitted(stepId: string, body: WalletSubmittedRequest): Promise<Step> {
-  return request<Step>(`/api/steps/${segment(stepId)}/wallet-submitted`, { method: "POST", body });
+export function recordWalletSubmitted(stepId: string, body: WalletSubmittedRequest): Promise<StepResult> {
+  return request<StepResult>(`/api/steps/${segment(stepId)}/wallet-submitted`, { method: "POST", body });
 }
 
 export function declineDecision(decisionId: string): Promise<Decision> {
   return request<Decision>(`/api/decisions/${segment(decisionId)}/decline`, { method: "POST", body: {} });
 }
 
-/** Holdings and proof bodies are not specified yet; callers must narrow them. */
-export function getHoldings(): Promise<unknown> {
-  return request<unknown>("/api/holdings");
+export function getHoldings(): Promise<HoldingsResponse> {
+  return request<HoldingsResponse>("/api/holdings");
 }
 
-export function requestHoldingsExit(body: HoldingsExitRequest): Promise<unknown> {
-  return request<unknown>("/api/holdings/exit", { method: "POST", body });
+export function getLimits(): Promise<LimitsResponse> {
+  return request<LimitsResponse>("/api/limits");
 }
 
-export function getLimits(): Promise<OwnerLimits> {
-  return request<OwnerLimits>("/api/limits");
-}
-
-export function putLimits(body: LimitsUpdateRequest): Promise<OwnerLimits> {
-  return request<OwnerLimits>("/api/limits", { method: "PUT", body });
+export function putLimits(body: LimitsUpdateRequest): Promise<LimitsResponse> {
+  return request<LimitsResponse>("/api/limits", { method: "PUT", body });
 }
 
 export function createTelegramLink(): Promise<TelegramLink> {
   return request<TelegramLink>("/api/telegram/link", { method: "POST", body: {} });
 }
 
-export function getAudit(): Promise<AuditRecord[]> {
-  return request<AuditRecord[]>("/api/audit");
+export function getAudit(signal?: AbortSignal): Promise<AuditResponse> {
+  const options: RequestOptions = signal === undefined ? {} : { signal };
+  return request<AuditResponse>("/api/audit", options);
 }
 
-export function getProof(): Promise<unknown> {
-  return request<unknown>("/api/proof");
+export function getProof(): Promise<ProofResponse> {
+  return request<ProofResponse>("/api/proof");
 }
 
-export function getStatus(): Promise<DependencyStatus[]> {
-  return request<DependencyStatus[]>("/api/status");
+export function getStatus(): Promise<StatusResponse> {
+  return request<StatusResponse>("/api/status");
 }
 
-export function getHealth(): Promise<unknown> {
-  return request<unknown>("/healthz");
+export interface HealthResponse {
+  ok: boolean;
+  network: Network;
+  at: string;
 }
 
-export function getAgents(): Promise<AgentIdentity[]> {
-  return request<AgentIdentity[]>("/api/agents");
+export function getHealth(): Promise<HealthResponse> {
+  return request<HealthResponse>("/healthz");
+}
+
+export function getAgents(): Promise<AgentsResponse> {
+  return request<AgentsResponse>("/api/agents");
 }

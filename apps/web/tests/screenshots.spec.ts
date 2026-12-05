@@ -38,6 +38,21 @@ function savedChecks(): CheckResult[] {
   return files.map((file) => JSON.parse(readFileSync(join(SAVED_CHECKS_DIR, file), "utf8")) as CheckResult);
 }
 
+test("landing", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Wake your idle HBAR. Close what's left open." })).toBeVisible();
+  await capture(page, testInfo, "landing");
+});
+
+test("landing, invalid ID", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Account ID" }).fill("1234");
+  await page.getByRole("button", { name: "Check my account" }).first().click();
+  await expect(page.getByText("Use an account ID like 0.0.1234567.")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: join(SCREENSHOT_DIR, `landing-invalid-${testInfo.project.name}.png`) });
+});
+
 test("findings, loading", async ({ page }, testInfo) => {
   await holdApi(page, "/api/check/**");
   await page.goto(`/a/${EXISTING_TESTNET_ACCOUNT}`);
@@ -65,20 +80,33 @@ test("findings, account not found", async ({ page }, testInfo) => {
   await capture(page, testInfo, "findings-not-found");
 });
 
+const DEMO_ACCOUNT = "0.0.11744099";
+
+test("findings, live check of the demo account", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.goto(`/a/${DEMO_ACCOUNT}`);
+  await expect(page.getByRole("heading", { level: 1, name: DEMO_ACCOUNT })).toBeVisible();
+  await expect(page.getByText(/worth doing\./)).toBeVisible({ timeout: 45_000 });
+  await capture(page, testInfo, "findings-live");
+
+  await page.getByRole("button", { name: /^Refused/ }).click();
+  await capture(page, testInfo, "findings-refused-open");
+
+  await page.getByRole("button", { name: "Why: SAUCE airdrop" }).click();
+  await expect(page.getByRole("complementary", { name: "Why" })).toBeVisible();
+  await capture(page, testInfo, "findings-why-sauce");
+});
+
 for (const check of savedChecks()) {
-  test(`findings, saved check ${check.accountId}`, async ({ page }, testInfo) => {
+  const sellable = check.findings.find((finding) => finding.kind === "airdrop" && finding.verdict === "do");
+  if (sellable === undefined) continue;
+  test(`review, saved check ${check.network} ${check.accountId}`, async ({ page }, testInfo) => {
     await page.route(`${API_URL}/api/check/**`, (route) => route.fulfill({ json: check }));
     const query = check.network === "mainnet" ? "?network=mainnet" : "";
-    await page.goto(`/a/${check.accountId}${query}`);
-    await expect(page.getByRole("heading", { level: 1, name: check.accountId })).toBeVisible();
-    await capture(page, testInfo, `findings-${check.network}-${check.accountId}`);
-
-    const why = page.getByRole("button", { name: /^Why:/ }).first();
-    if ((await why.count()) > 0) {
-      await why.click();
-      await expect(page.getByRole("complementary", { name: "Why" })).toBeVisible();
-      await capture(page, testInfo, `findings-why-${check.network}-${check.accountId}`);
-    }
+    await page.goto(`/a/${check.accountId}/review/${sellable.id}${query}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Reading your account")).toHaveCount(0);
+    await capture(page, testInfo, `review-${check.network}-${check.accountId}`);
   });
 }
 

@@ -60,3 +60,7 @@ export function formatDateTimeUtc(iso: string): string {
   const date = new Date(iso);
   return `${DATE_UTC.format(date)}, ${TIME_UTC.format(date)} UTC`;
 }
+
+export function formatDateUtc(iso: string): string {
+  return DATE_UTC.format(new Date(iso));
+}

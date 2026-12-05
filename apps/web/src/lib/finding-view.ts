@@ -6,7 +6,6 @@ import type {
   CandidateCode,
   Finding,
   IdleHbarData,
-  NativeStakeData,
   SourceName,
   Verdict,
 } from "@rell/core";
@@ -28,6 +27,13 @@ export interface RouteOption {
   steps: string[];
 }
 
+export interface TokenText {
+  name: string;
+  symbol: string;
+  tokenId: string;
+  memo: string;
+}
+
 export interface FindingView {
   id: string;
   title: string;
@@ -42,6 +48,8 @@ export interface FindingView {
   risk: string[];
   route: RouteOption[];
   routeEmpty: string;
+  refusalText: string | null;
+  token: TokenText | null;
 }
 
 const SOURCE_LABEL: Record<SourceName, string> = {
@@ -96,7 +104,7 @@ export function candidateLabel(finding: Finding, candidate: Candidate): string {
     case "keep":
       return "Keep";
     case "native_stake": {
-      const node = stakeNodeOf(finding);
+      const node = candidate.params["nodeId"] ?? stakeNodeOf(finding);
       return node === null ? "Stake" : `Stake to node ${node}`;
     }
     case "no_change":
@@ -140,6 +148,15 @@ function airdropRow(finding: Finding, data: AirdropData): Pick<FindingView, "tit
       line: `Reviewed token. Claiming costs about ${hbarAbout(keep.feeTinybar)} HBAR.`,
       note: null,
       value: amount,
+      motif: "open",
+    };
+  }
+  if (finding.verdict === "do") {
+    return {
+      title,
+      line: finding.codeReason,
+      note: data.token.reviewed ? null : "Not reviewed by SaucerSwap",
+      value: quote === null ? null : hbarText(quote),
       motif: "open",
     };
   }
@@ -191,7 +208,7 @@ function idleRow(finding: Finding, data: IdleHbarData): Pick<FindingView, "title
   return { title, line: refusalLine(finding) ?? finding.codeReason, note: null, value: null, motif: "left" };
 }
 
-function nativeStakeRow(finding: Finding, data: NativeStakeData): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
+function nativeStakeRow(finding: Finding, nativeRatePct: string): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
   if (finding.verdict !== "do") {
     return { title: "Not staking", line: refusalLine(finding) ?? finding.codeReason, note: null, value: null, motif: "left" };
   }
@@ -199,7 +216,7 @@ function nativeStakeRow(finding: Finding, data: NativeStakeData): Pick<FindingVi
     title: "Not staking",
     line: "No lock. Your HBAR stays in your account.",
     note: null,
-    value: `about ${data.nativeRatePct}% a year`,
+    value: `about ${nativeRatePct}% a year`,
     motif: "open",
   };
 }
@@ -228,13 +245,16 @@ function allowanceRow(finding: Finding, data: AllowanceData): Pick<FindingView, 
 
 function rowOf(finding: Finding): Pick<FindingView, "title" | "line" | "note" | "value" | "motif"> {
   const { data } = finding;
+  if (finding.kind === "native_stake" && (data.kind === "native_stake" || data.kind === "idle_hbar")) {
+    return nativeStakeRow(finding, data.nativeRatePct);
+  }
   switch (data.kind) {
     case "airdrop":
       return airdropRow(finding, data);
     case "idle_hbar":
       return idleRow(finding, data);
     case "native_stake":
-      return nativeStakeRow(finding, data);
+      return nativeStakeRow(finding, data.nativeRatePct);
     case "allowance":
       return allowanceRow(finding, data);
   }
@@ -258,15 +278,27 @@ function rateLineOf(finding: Finding): string | null {
   return `HBARX grew about ${finding.data.hbarx.ratePct}% a year over the last 30 days. Native staking pays about ${finding.data.nativeRatePct}%. Past growth is not a promise.`;
 }
 
+const BASE_UNITS = /^base units \((\d+) decimals\)$/;
+
+function inputValue(finding: Finding, value: string, unit: string): string {
+  const baseUnits = BASE_UNITS.exec(unit);
+  if (baseUnits?.[1] !== undefined && /^\d+$/.test(value)) {
+    const symbol = finding.data.kind === "airdrop" ? ` ${defang(finding.data.token.symbol)}` : "";
+    return `${formatUnits(value, Number(baseUnits[1]))}${symbol}`;
+  }
+  return `${value} ${unit}`.trim();
+}
+
 function numbersOf(finding: Finding): NumberRow[] {
   const rows = finding.inputs.map((input) => ({
     label: defang(input.label),
-    value: `${input.value} ${input.unit}`.trim(),
+    value: inputValue(finding, input.value, input.unit),
     source: SOURCE_LABEL[input.source],
     readAt: formatTimeUtc(input.readAt),
     mainnetReading: input.network === "mainnet" && finding.network !== "mainnet",
   }));
-  if (finding.data.kind === "idle_hbar" && finding.data.hbarx !== null) {
+  const hasHbarxInput = finding.inputs.some((input) => input.source === "stader_contract");
+  if (finding.data.kind === "idle_hbar" && finding.data.hbarx !== null && !hasHbarxInput) {
     const { hbarx } = finding.data;
     rows.push({
       label: "HBARX growth, 30 days",
@@ -290,6 +322,12 @@ function routeOf(finding: Finding): RouteOption[] {
     }));
 }
 
+function tokenTextOf(finding: Finding): TokenText | null {
+  if (finding.data.kind !== "airdrop") return null;
+  const { token } = finding.data;
+  return { name: defang(token.name), symbol: defang(token.symbol), tokenId: token.tokenId, memo: defang(token.memo) };
+}
+
 export function toFindingView(finding: Finding): FindingView {
   return {
     id: finding.id,
@@ -301,6 +339,8 @@ export function toFindingView(finding: Finding): FindingView {
     risk: riskOf(finding),
     route: routeOf(finding),
     routeEmpty: REFUSAL_FOOTER,
+    refusalText: refusalLine(finding),
+    token: tokenTextOf(finding),
   };
 }
 

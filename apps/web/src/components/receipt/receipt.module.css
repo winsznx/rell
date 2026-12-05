@@ -1,0 +1,142 @@
+.receipt {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 560px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.title {
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  overflow-wrap: anywhere;
+}
+
+.verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--radius-panel);
+}
+
+.verdict[data-verdict="done"] {
+  background: var(--success-soft);
+}
+
+.verdict[data-verdict="failed"] {
+  background: var(--danger-soft);
+}
+
+.verdict[data-verdict="partial"] {
+  background: var(--warning-soft);
+}
+
+.verdictMark {
+  width: 10px;
+  height: 10px;
+}
+
+.verdict[data-verdict="done"] .verdictMark {
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.verdict[data-verdict="failed"] .verdictMark {
+  background: var(--danger);
+}
+
+.verdict[data-verdict="partial"] .verdictMark {
+  background: var(--warning);
+}
+
+.verdictWord {
+  font-weight: 600;
+}
+
+.verdictText {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 12px 8px 12px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.table td {
+  color: var(--ink-secondary);
+}
+
+.table td:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.fee {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-secondary);
+}
+
+.footer {
+  display: grid;
+  gap: 10px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .receipt {
+    max-width: none;
+    min-height: 100dvh;
+    align-content: start;
+    padding: 20px 18px 28px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+}

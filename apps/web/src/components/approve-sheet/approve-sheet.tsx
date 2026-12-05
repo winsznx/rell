@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ApproveView } from "@/lib/approve-view";
 import { Button, ButtonLink } from "../button/button";
 import { NetworkBadge } from "../network-badge/network-badge";
+import { Pill } from "../pill/pill";
 import { RefusalCard } from "../refusal-card/refusal-card";
 import { RunRecord } from "../run-record/run-record";
 import { Stepper } from "../stepper/stepper";
@@ -17,12 +18,15 @@ const SIGNABLE = new Set<ApproveView["state"]>(["ready"]);
 
 export function ApproveSheet({ view, cancelHref, onSign }: ApproveSheetProps): ReactNode {
   const showSign = !view.readOnly && SIGNABLE.has(view.state);
-  const signDisabled = onSign === undefined;
+  const signDisabled = onSign === undefined || view.preview;
 
   return (
     <article className={styles.sheet} aria-labelledby="approve-title">
       <header className={styles.header}>
-        <NetworkBadge network={view.network} readOnly={view.readOnly} />
+        <div className={styles.badges}>
+          <NetworkBadge network={view.network} readOnly={view.readOnly} />
+          {view.preview ? <Pill tone="warning">Preview of what you would sign</Pill> : null}
+        </div>
         <h1 id="approve-title" className={styles.title}>
           {view.title}
         </h1>

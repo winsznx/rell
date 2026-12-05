@@ -273,3 +273,11 @@
     animation: none;
   }
 }
+
+.memo {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}

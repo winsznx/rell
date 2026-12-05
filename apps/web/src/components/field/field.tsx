@@ -7,10 +7,11 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | 
   error?: string | null;
   hint?: string;
   mono?: boolean;
+  hideLabel?: boolean;
   trailing?: ReactNode;
 }
 
-export function Field({ label, error = null, hint, mono = false, trailing, ...input }: FieldProps): ReactNode {
+export function Field({ label, error = null, hint, mono = false, hideLabel = false, trailing, ...input }: FieldProps): ReactNode {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -18,7 +19,7 @@ export function Field({ label, error = null, hint, mono = false, trailing, ...in
 
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
+      <label className={hideLabel ? "visually-hidden" : styles.label} htmlFor={id}>
         {label}
       </label>
       <div className={`${styles.control} ${error ? styles.invalid : ""}`}>
