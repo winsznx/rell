@@ -33,7 +33,7 @@ Limits: new and unaudited. Spending limits are enforced by Rell and by your wall
 
 ## How it is made
 
-TypeScript, pnpm monorepo, `@hiero-ledger/sdk`, the Hedera mirror node, SaucerSwap V1, Hedera native airdrops (HIP-904), allowances and staking, HCS, HCS-14, Hono, Next.js, Postgres. Scout runs `claude-opus-5-5` and Checker runs `claude-sonnet-5-5`, both configurable. No smart contract of its own. The code was written by Claude Code under the builder's direction. See [ai-usage.md](ai-usage.md).
+TypeScript, pnpm monorepo, `@hiero-ledger/sdk`, the Hedera mirror node, SaucerSwap V1, Hedera native airdrops (HIP-904), allowances and staking, HCS, HCS-14, Hono, Next.js, Postgres. Scout and Checker both run OpenAI `gpt-6-luna` with strict structured output, behind a reply cache and a daily budget. No x402: Rell does not pay for data. No smart contract of its own. The code was written by Claude Code under the builder's direction. See [ai-usage.md](ai-usage.md).
 
 ## Links
 

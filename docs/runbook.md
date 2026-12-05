@@ -21,7 +21,7 @@ Both apps have a Dockerfile in their folder, built from the repo root. The serve
 | Audit trail is sound | `pnpm verify:audit --topic <HCS_TOPIC_ID>` |
 | Server log | One JSON object per line with `level`, `message` and, for errors, a `requestId`. API errors return a plain message and the request ID stays in the log |
 
-Expected states today. The model probe reads down until `MODEL_API_KEY` is set, and the x402 probe reads down because `X402_FACILITATOR_URL` is not set in this build.
+Expected states today. The model probe reads down until `OPENAI_API_KEY` is set.
 
 ## Stop everything
 
@@ -31,7 +31,7 @@ To stop only the five-minute watcher, set `WATCHER=0` and restart. Unknown steps
 
 ## The model is unavailable
 
-With no `MODEL_API_KEY`, or when the model call fails twice or takes more than 30 seconds, findings with two or more options are `held` and the app says so. Nothing runs by default. Set the key and restart to recover. To change models, set `SCOUT_MODEL` and `CHECKER_MODEL`. The server reads the values at start.
+With no `OPENAI_API_KEY`, or when the model call fails twice or takes more than 30 seconds, findings with two or more options are `held` and the app says so. Nothing runs by default. Set the key and restart to recover. To change models, set `SCOUT_MODEL` and `CHECKER_MODEL`. The server reads the values at start.
 
 ## Rotate an agent key
 

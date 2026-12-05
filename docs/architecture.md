@@ -57,7 +57,7 @@ flowchart LR
 | `packages/core` | Types, the airdrop, idle HBAR, allowance and staking rules, limits, fees, lure and impersonation detection, refusal text, the check that a model's reason only uses known numbers, and the API contract shared with the web app |
 | `packages/verify` | `verifyTransaction`, the allowlist, and `planFor`, which turns a chosen candidate into the owner-signed steps it needs |
 | `packages/hedera` | Mirror client, SaucerSwap reads and router quotes, transaction builders, signature helpers (HIP-820), HCS writer and reader, HCS-14 identities, `verifyAudit` |
-| `packages/agents` | The two system prompts, the Anthropic model client, the `decide` function that runs Scout then Checker |
+| `packages/agents` | The two system prompts, the OpenAI model client with its reply cache and daily budget, the `decide` function that runs Scout then Checker |
 | `packages/db` | Drizzle schema and the first migration |
 | `scripts` | Feasibility scripts T1 to T7, ops scripts, `verify-audit.ts` |
 

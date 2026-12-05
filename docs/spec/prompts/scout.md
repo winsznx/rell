@@ -2,7 +2,7 @@
 
 Copied verbatim from `packages/agents/src/prompts.ts` (prompt version 2026-12-05.1). Scout is the first agent. It chooses one candidate per finding and gives a reason.
 
-Model: set by `SCOUT_MODEL`, default `claude-opus-5-5`. Output shape: `{ findingId, candidateId, reason, confidence }` per finding, validated with zod. Code checks that `candidateId` is in the finding's list, replaces any reason that contains a number not in the facts, and turns a `low` confidence choice into the safest candidate.
+Model: set by `SCOUT_MODEL`, default `gpt-6-luna`. Output shape: `{ findingId, candidateId, reason, confidence }` per finding, validated with zod. Code checks that `candidateId` is in the finding's list, replaces any reason that contains a number not in the facts, and turns a `low` confidence choice into the safest candidate.
 
 The text between the two lines of dashes is the exact string sent as the system prompt.
 

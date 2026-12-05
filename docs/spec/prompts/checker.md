@@ -2,7 +2,7 @@
 
 Copied verbatim from `packages/agents/src/prompts.ts` (prompt version 2026-12-05.1). Checker is the second agent. It never sees Scout's choice or reason.
 
-Model: set by `CHECKER_MODEL`, default `claude-sonnet-5-5`. Output shape: `{ findingId, candidateId, veto, reason }` per finding. Code, not the model, derives `agree` or `safer` by comparing the safety rank of Checker's pick with Scout's pick. A pick that is riskier than Scout's is ignored. A veto always wins.
+Model: set by `CHECKER_MODEL`, default `gpt-6-luna`. Output shape: `{ findingId, candidateId, veto, reason }` per finding. Code, not the model, derives `agree` or `safer` by comparing the safety rank of Checker's pick with Scout's pick. A pick that is riskier than Scout's is ignored. A veto always wins.
 
 The text between the two lines of dashes is the exact string sent as the system prompt.
 

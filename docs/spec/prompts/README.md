@@ -8,8 +8,8 @@ These run inside Rell on every scan that needs a model.
 
 | File | Agent | Default model |
 |---|---|---|
-| [scout.md](scout.md) | Scout, proposes one candidate per finding | `claude-opus-5-5` |
-| [checker.md](checker.md) | Checker, picks its own candidate or vetoes, without seeing Scout's choice | `claude-sonnet-5-5` |
+| [scout.md](scout.md) | Scout, proposes one candidate per finding | `gpt-6-luna` |
+| [checker.md](checker.md) | Checker, picks its own candidate or vetoes, without seeing Scout's choice | `gpt-6-luna` |
 
 Both files are copied verbatim from `packages/agents/src/prompts.ts`. The source file is the one the server loads, so if the two ever differ, the source file wins and this folder is out of date. Models are set with `SCOUT_MODEL` and `CHECKER_MODEL`.
 

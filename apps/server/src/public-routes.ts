@@ -88,11 +88,6 @@ export function registerPublic(app: Hono<AppEnv>, config: Config, store: Store):
         await mirror.get(`/api/v1/topics/${config.hcsTopicId}`);
         return config.hcsTopicId;
       }),
-      timed("x402 facilitator", async () => {
-        if (!process.env.X402_FACILITATOR_URL) throw new Error("Not configured in this build");
-        await fetchJson(`${process.env.X402_FACILITATOR_URL}/supported`, {}, "x402");
-        return null;
-      }),
     ]);
     await store.db.insert(healthChecks).values(dependencies.map((d) => ({ id: `hc_${randomUUID()}`, dependency: d.dependency, status: d.status, latencyMs: d.latencyMs, detail: d.detail })));
     return { dependencies };

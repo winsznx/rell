@@ -6,9 +6,10 @@ This page says where AI wrote or helped write Rell, what the builder decided and
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Anthropic) | The coding agent for the whole build, including subagents it started for parts of the work |
-| `claude-opus-5-5` | Scout, at runtime. Configurable with `SCOUT_MODEL` |
-| `claude-sonnet-5-5` | Checker, at runtime. Configurable with `CHECKER_MODEL` |
+| Claude Code (Anthropic) with `claude-opus-5-5` | The coding agent for the whole build, and the model behind its subagents for the web interface, the core rules package and these docs |
+| `claude-sonnet-5-5` | The Claude Code subagent that wrote the CI, secret scanning, CodeQL, Dependabot and security policy files |
+| OpenAI `gpt-6-luna` | Scout, at runtime, through the Responses API with a strict JSON schema. Configurable with `SCOUT_MODEL` |
+| OpenAI `gpt-6-luna` | Checker, at runtime, same settings, separate account and prompt. Configurable with `CHECKER_MODEL` |
 
 ## What AI wrote
 

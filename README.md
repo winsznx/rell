@@ -299,7 +299,8 @@ To seed something for Rell to find, `scripts/feasibility/t2-airdrop.ts` sends a 
 | `OWNER_ACCOUNT_ID`, `OWNER_KEY` | Builder account that funds the others |
 | `DEMO_OWNER_*`, `SCOUT_*`, `CHECKER_*` | Written by `setup-accounts.ts`. Keys are ECDSA. `.env.example` does not list the `DEMO_OWNER_*` names yet |
 | `HCS_TOPIC_ID` | Audit topic |
-| `MODEL_API_KEY`, `SCOUT_MODEL`, `CHECKER_MODEL` | Live proposals. Defaults `claude-opus-5-5` and `claude-sonnet-5-5` |
+| `OPENAI_API_KEY`, `SCOUT_MODEL`, `CHECKER_MODEL` | Live proposals. Both default to `gpt-6-luna` |
+| `MODEL_DAILY_CALL_LIMIT`, `MODEL_DAILY_COST_LIMIT_USD` | Daily ceiling on model calls and spend. Defaults 300 calls and USD 0.50. Past either, proposals are held |
 | `DATABASE_URL`, `SESSION_SECRET` | Server state and sessions |
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_REOWN_PROJECT_ID`, `WEB_ORIGINS` | Web app and CORS |
 | `KILL_SWITCH`, `WATCHER`, `BUILDER_ACCOUNTS` | Operations, see [docs/runbook.md](docs/runbook.md) |
@@ -369,7 +370,7 @@ Stated plainly so you can judge the build.
 - No model API key is configured yet. Live proposals that need a model are held until one is. The hold is recorded and shown, and nothing runs by default.
 - The second price check uses GeckoTerminal on mainnet reads (measured: 0.93% gap for 1,000 SAUCE on 5 December). GeckoTerminal does not index testnet tokens, so on testnet only tokens SaucerSwap reviewed can be sold, and unreviewed ones are refused as `unknown_token`.
 - Wallet connection is not wired in the web app, and HashPack signing has not been run. The test signer (`scripts/ops/drive.ts`) signs the way a wallet does, and the browser-side byte check is not called yet.
-- x402 paid data is not decided. Mainnet settlement conflicts with "mainnet read only", so nothing in the build pays for data.
+- x402 is not part of this build. Rell does not pay for data. Settling on Hedera mainnet would break the rule that mainnet is read only, and no third party sells this data on testnet.
 - Not deployed yet. The live link above is a placeholder.
 - Rell's daily limit is enforced by Rell's code and your wallet prompt. The network does not enforce it.
 - Rell cannot promise a token keeps its price between approval and execution. It can only refuse a fill below the shown minimum.
@@ -394,7 +395,7 @@ Things we hit while building, in case you hit them too.
 
 ## AI usage
 
-Nearly all code was written by Claude Code under the builder's direction. Two models run inside the product: Scout on `claude-opus-5-5` and Checker on `claude-sonnet-5-5`, both configurable. See [docs/ai-usage.md](docs/ai-usage.md) for what was AI-written, what the builder decided and reviewed, and how the models are used. Prompts are in [docs/spec/prompts](docs/spec/prompts/README.md).
+Nearly all code was written by Claude Code under the builder's direction. Inside the product, Scout and Checker both run on OpenAI `gpt-6-luna` with strict structured output. The code was written with Claude Code on `claude-opus-5-5`. Details in [docs/ai-usage.md](docs/ai-usage.md).
 
 ## Documentation
 
