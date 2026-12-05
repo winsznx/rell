@@ -25,3 +25,4 @@ playwright-report/
 test-results/
 apps/web/AGENTS.md
 screenshots/
+.vercel
