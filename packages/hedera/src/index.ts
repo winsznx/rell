@@ -6,3 +6,4 @@ export * from "./builders.ts";
 export * from "./hcs.ts";
 export * from "./fees.ts";
 export * from "./signatures.ts";
+export * from "./audit-verify.ts";

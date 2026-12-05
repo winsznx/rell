@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "verify:audit": "pnpm --filter @rell/scripts exec tsx verify-audit.ts"
   },
   "devDependencies": {
     "@types/node": "^22.7.5",
