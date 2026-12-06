@@ -14,7 +14,7 @@ import {
   formatHbar,
 } from "@rell/core";
 import { decisions, hcsRecords, spendLedger, steps as stepsTable } from "@rell/db";
-import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, quoteV1, signatureMapFromSignedTransaction } from "@rell/hedera";
+import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, decodeSignatureMap, quoteV1, signatureMapFromSignedTransaction } from "@rell/hedera";
 import { type StepExpectation, type VerifyContext, decodeTransaction, planFor, verifyTransaction } from "@rell/verify";
 import { and, eq } from "drizzle-orm";
 import type { Hono } from "hono";
@@ -205,7 +205,19 @@ export async function submitSignedStep(deps: DecisionDeps, owner: SessionOwner, 
   const publicKey = publicKeyFromMirror(account.key);
   const tx = decodeTransaction(Buffer.from(step.bodyBytes, "base64"));
   const ctx = verifyContext(row.id, owner);
-  if (!publicKey || !attachOwnerSignature(tx, signatureMap, publicKey) || !verifyTransaction(tx, expectation, ctx).ok) {
+  const signatureAttached = publicKey ? attachOwnerSignature(tx, signatureMap, publicKey) : false;
+  const verification = signatureAttached ? verifyTransaction(tx, expectation, ctx) : null;
+  if (!signatureAttached || !verification?.ok) {
+    const pairs = decodeSignatureMap(signatureMap);
+    console.error(JSON.stringify({
+      level: "warn",
+      message: "signed step verification failed",
+      stepId,
+      publicKeyFound: publicKey !== null,
+      signatureAttached,
+      signaturePairs: pairs.map((pair) => ({ prefixLength: pair.prefix.length, signatureLength: pair.signature.length, prefixMatches: publicKey ? Buffer.from(publicKey.toBytesRaw()).subarray(0, pair.prefix.length).equals(Buffer.from(pair.prefix)) : false })),
+      verifierProblems: verification && !verification.ok ? verification.problems : [],
+    }));
     await setStep("failed", { errorCode: "tx_mismatch" });
     await deps.store.db.update(decisions).set({ state: step.ordinal > 0 ? "partial" : "refused", refusal: { code: "tx_mismatch", params: {} } }).where(eq(decisions.id, row.id));
     await deps.audit.write("scout", draft({ t: "refused", d: row.id, acct, kind: finding.kind, code: "tx_mismatch", model: "code" }));

@@ -123,19 +123,17 @@ export class WalletError extends Error {
   }
 }
 
-/**
- * Passes the frozen transaction object, the library's supported path, and returns the signed
- * transaction as base64. The server checks the body is byte-for-byte the one it built.
- */
-export async function signTransactionBytes(accountId: string, bytes: Uint8Array): Promise<{ signedTransaction: string }> {
-  const [connector, { Transaction }] = await Promise.all([getConnector(), import("@hiero-ledger/sdk")]);
-  const transaction = Transaction.fromBytes(bytes);
-  const response: unknown = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: transaction });
-  if (response instanceof Transaction) return { signedTransaction: bytesToBase64(response.toBytes()) };
-  if (response && typeof response === "object" && "toBytes" in response && typeof (response as { toBytes: unknown }).toBytes === "function") {
-    return { signedTransaction: bytesToBase64((response as { toBytes: () => Uint8Array }).toBytes()) };
+/** Ask the wallet to sign the exact body bytes Rell built and will verify on the server. */
+export async function signTransactionBytes(accountId: string, bytes: Uint8Array): Promise<{ signatureMap: string }> {
+  const [connector, { proto }] = await Promise.all([getConnector(), import("@hiero-ledger/proto")]);
+  const transactions = proto.TransactionList.decode(bytes).transactionList;
+  if (transactions.length !== 1 || !transactions[0]?.signedTransactionBytes) {
+    throw new WalletError("Expected one frozen transaction to sign.");
   }
-  throw new WalletError("The wallet answered without a signed transaction.");
+  const bodyBytes = proto.SignedTransaction.decode(transactions[0].signedTransactionBytes).bodyBytes;
+  if (!bodyBytes?.length) throw new WalletError("The transaction has no body to sign.");
+  const response: unknown = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: bytesToBase64(bodyBytes) });
+  return { signatureMap: signatureMapOf(response) };
 }
 
 function bytesToBase64(bytes: Uint8Array): string {

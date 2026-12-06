@@ -27,7 +27,7 @@ Proving ownership is a signed message (HIP-820 prefix) checked against the accou
 
 Between signature and submission Rell holds a signed transaction. It can submit it or drop it. It cannot change it, and it expires within 180 seconds. The server uses a single node account for owner transactions (`NODE_ACCOUNT_ID`, default `0.0.3`).
 
-In this build the signer is a test script that signs the way a wallet does (`scripts/ops/drive.ts`). Browser wallet connection and the browser-side check of the bytes are not wired in `apps/web`. The shared verifier package is built for that and the call is not made yet. Until it is, a reader of the wallet prompt is the only check outside the server.
+The browser app connects to a Hedera testnet wallet and checks transaction bytes with the shared verifier before asking the wallet to sign. The owner must still inspect the wallet prompt. The test signer (`scripts/ops/drive.ts`) is used for reproducible testnet runs; the agent-decided claim and swap sequence used that path. A live HashPack revoke has also been completed through the browser app.
 
 ## What the agent can never do on the owner's account
 

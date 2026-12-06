@@ -6,7 +6,7 @@ Pending airdrops and open approvals. One agent proposes, a second can veto,
 code holds the limits, you sign, and every decision and refusal lands on the Hedera
 Consensus Service. Rell never holds your key.
 
-Live: https://rell.relaycore.xyz · Audit topic: 0.0.11744440 · Demo: <video link>
+Live: https://rell.relaycore.xyz · Audit topic: 0.0.11744440 · Demo video: available in the ETHGlobal submission
 
 [![CI](https://github.com/winsznx/rell/actions/workflows/ci.yml/badge.svg)](https://github.com/winsznx/rell/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -30,7 +30,7 @@ Rell looks at three kinds of findings.
 The loop:
 
 1. You type an account ID. Rell shows what it found, read from public data, with no wallet.
-2. You prove you own the account by signing a free message. In this build a test signer script does this. Browser wallet connection is not wired yet.
+2. You prove you own the account by signing a free message with a connected Hedera testnet wallet. The test signer script also supports reproducible testnet runs.
 3. Scout, the first agent, picks one option per finding from a list code has already checked. Checker, the second agent, forms its own view without seeing Scout's choice and can veto.
 4. Rell shows each proposal with the numbers, the reason, the fees and the limits it passed. It shows refusals too.
 5. You approve and sign. Rell builds the transaction with you as payer, checks it against the allowlist, takes your signature, checks the signed bytes and the guards again, and submits.
@@ -72,7 +72,7 @@ Audit topic: [`0.0.11744440`](https://hashscan.io/testnet/topic/0.0.11744440). I
 | Scout | `0.0.11744100` | `uaid:aid:PfVFBZRPy3p5cfugp9UwxuBDrhQx7kKtx4kYATuAT65b4GwpfYWymEuJyo8HmoDey;uid=0;registry=self;proto=a2a;nativeId=hedera:testnet:0.0.11744100` |
 | Checker | `0.0.11744101` | `uaid:aid:7Zcwan2Gh5opf8shi46FnzMN4Q9ZcwXsRHP19FsVTCmThiaHPL16dnyzoL2BovmkKm;uid=0;registry=self;proto=a2a;nativeId=hedera:testnet:0.0.11744101` |
 
-Not shown yet: a live model proposal, a HashPack signature, and a veto record. See [Limits and known gaps](#limits-and-known-gaps).
+The live HashPack revoke is [`0.0.11744099@1796570020.000000000`](https://hashscan.io/testnet/transaction/0.0.11744099-1796570020-000000000): the owner signed an allowance of zero HBAR to spender `0.0.11743902`; HashScan reports success. A veto record is not shown in the demo. See [Limits and known gaps](#limits-and-known-gaps).
 
 ## How the agent makes its decisions
 
@@ -158,7 +158,7 @@ For the full walk-through, with the state machine and the HCS record schema, rea
 
 ## Guardrails and what the agent can never do
 
-One function, `verifyTransaction` in `packages/verify`, decides whether a transaction may be signed or submitted. The server runs it on every transaction it builds and again on the signed bytes before submitting. Anything not on the allowlist is refused. The package is shared with the web app so a browser can run the same check on the bytes before a wallet sees them, but that call is not wired in the web app yet. The wallet prompt is the last line of defence. The package has its own tests.
+One function, `verifyTransaction` in `packages/verify`, decides whether a transaction may be signed or submitted. The server runs it on every transaction it builds and again on the signed bytes before submitting. Anything not on the allowlist is refused. The web app also checks the bytes before asking the wallet to sign. The wallet prompt is the last line of defence. The package has its own tests.
 
 On the owner's account, Rell can never:
 
@@ -237,7 +237,7 @@ Rell deploys no smart contract. Native Hedera services and SaucerSwap do the wor
 - Postgres 16 reachable through a `DATABASE_URL`
 - A funded Hedera testnet account from the [developer portal](https://portal.hedera.com), for the builder account that creates the others
 - A model API key for live proposals. Without one the server starts and holds every proposal that needs a model, which is the honest model-down state
-- A Reown project ID, for the wallet connection that is not wired yet
+- A Reown project ID for browser wallet connection
 
 These setup commands come from the scripts in this repo. Everything except `pnpm verify:audit` below was read from the code and not re-run when this README was written, because they spend testnet HBAR and write to `.env`. Treat the setup steps as unverified until you run them.
 
@@ -372,9 +372,9 @@ Stated plainly so you can judge the build.
 
 - Testnet only. Mainnet findings are read only. No HBARX deposit exists in this build because Stader has no active testnet deployment.
 - Native staking proposes nothing on testnet today because every testnet node is at its stake limit.
-- No model API key is configured yet. Live proposals that need a model are held until one is. The hold is recorded and shown, and nothing runs by default.
+- If the model is unavailable or returns invalid output, proposals that need it are held. The hold is recorded and shown, and nothing runs by default.
 - The second price check uses GeckoTerminal on mainnet reads (measured: 0.93% gap for 1,000 SAUCE on 5 December). GeckoTerminal does not index testnet tokens, so on testnet only tokens SaucerSwap reviewed can be sold, and unreviewed ones are refused as `unknown_token`.
-- Wallet connection is not wired in the web app, and HashPack signing has not been run. The test signer (`scripts/ops/drive.ts`) signs the way a wallet does, and the browser-side byte check is not called yet.
+- HashPack has signed a live testnet HBAR allowance revoke through the web app. The agent-decided claim and swap sequence used the test signer (`scripts/ops/drive.ts`), so that sequence is not evidence of browser wallet signing for swaps.
 - x402 is not part of this build. Rell does not pay for data. Settling on Hedera mainnet would break the rule that mainnet is read only, and no third party sells this data on testnet.
 - Deployed: web on Vercel (https://rell.relaycore.xyz), backend and worker on a shared Linux host behind HTTPS. See [docs/runbook.md](docs/runbook.md).
 - Rell's daily limit is enforced by Rell's code and your wallet prompt. The network does not enforce it.

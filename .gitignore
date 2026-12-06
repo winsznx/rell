@@ -25,5 +25,6 @@ playwright-report/
 test-results/
 apps/web/AGENTS.md
 screenshots/
+videos/
 .vercel
 .env*
