@@ -98,8 +98,29 @@ function signerId(accountId: string): string {
 
 export async function signMessage(accountId: string, message: string): Promise<string> {
   const connector = await getConnector();
-  const response = await connector.signMessage({ signerAccountId: signerId(accountId), message });
-  return response.result.signatureMap;
+  const response: unknown = await connector.signMessage({ signerAccountId: signerId(accountId), message });
+  return signatureMapOf(response);
+}
+
+/**
+ * The library types say `{ result: { signatureMap } }`, but WalletConnect resolves with the
+ * result itself (`{ signatureMap }`), which is what the library's own signer code reads.
+ */
+function signatureMapOf(response: unknown): string {
+  if (response && typeof response === "object") {
+    const direct = (response as { signatureMap?: unknown }).signatureMap;
+    if (typeof direct === "string" && direct.length > 0) return direct;
+    const wrapped = (response as { result?: { signatureMap?: unknown } }).result?.signatureMap;
+    if (typeof wrapped === "string" && wrapped.length > 0) return wrapped;
+  }
+  throw new WalletError("The wallet answered without a signature.");
+}
+
+export class WalletError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "WalletError";
+  }
 }
 
 /** Sends the HIP-820 body for the node the server chose, so the signature covers exactly those bytes. */
@@ -108,9 +129,9 @@ export async function signTransactionBytes(accountId: string, bytes: Uint8Array)
   const transaction = Transaction.fromBytes(bytes);
   const node = transaction.nodeAccountIds?.[0] ?? null;
   const body = wc.transactionBodyToBase64String(wc.transactionToTransactionBody(transaction, node));
-  const response = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: body });
-  if (response instanceof Transaction) throw new Error("The wallet returned a transaction instead of a signature map");
-  return response.result.signatureMap;
+  const response: unknown = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: body });
+  if (response instanceof Transaction) throw new WalletError("The wallet returned a transaction instead of a signature.");
+  return signatureMapOf(response);
 }
 
 export async function signAndExecuteBytes(accountId: string, bytes: Uint8Array): Promise<void> {

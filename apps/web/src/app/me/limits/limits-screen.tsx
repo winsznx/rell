@@ -16,7 +16,7 @@ import { formatDateTimeUtc } from "@/lib/format";
 import { draftOf, LIMIT_FIELDS, validateDraft } from "@/lib/limits-form";
 import type { LimitsDraft, LimitsField } from "@/lib/limits-form";
 import { useResource } from "@/lib/use-resource";
-import { isWalletRejection, signMessage, walletConfigured } from "@/lib/wallet";
+import { isWalletRejection, signMessage, walletConfigured, WalletError } from "@/lib/wallet";
 import styles from "./limits-screen.module.css";
 
 type Phase = { kind: "view" } | { kind: "editing" } | { kind: "invalid"; field: LimitsField; message: string } | { kind: "signing" } | { kind: "saved" } | { kind: "failed"; message: string };
@@ -43,7 +43,7 @@ function LimitsForm({ session, initial, onSaved }: { session: AuthSession; initi
       setPhase({ kind: "saved" });
     } catch (cause) {
       if (isWalletRejection(cause)) return setPhase({ kind: "failed", message: "Declined. Nothing changed." });
-      setPhase({ kind: "failed", message: cause instanceof ApiError ? cause.message : COPY.sourceDown });
+      setPhase({ kind: "failed", message: cause instanceof ApiError || cause instanceof WalletError ? cause.message : COPY.sourceDown });
     }
   }
 
@@ -99,7 +99,7 @@ function YourData(): ReactNode {
       await deleteMyData();
       router.push("/connect");
     } catch (cause) {
-      setFailure(cause instanceof ApiError ? cause.message : COPY.sourceDown);
+      setFailure(cause instanceof ApiError || cause instanceof WalletError ? cause.message : COPY.sourceDown);
     }
   }
 

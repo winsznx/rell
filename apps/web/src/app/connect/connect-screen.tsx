@@ -17,8 +17,7 @@ import {
   sessionOf,
   signingPathOf,
   signMessage,
-  walletConfigured,
-} from "@/lib/wallet";
+  walletConfigured, WalletError } from "@/lib/wallet";
 import type { WalletSession } from "@/lib/wallet";
 import styles from "./connect-screen.module.css";
 
@@ -86,7 +85,7 @@ export function ConnectScreen({ checkedAccount }: { checkedAccount: string | nul
       setPhase({ kind: "verified", session });
     } catch (cause) {
       if (isWalletRejection(cause)) return setPhase({ kind: "declined", wallet });
-      setPhase({ kind: "failed", wallet, message: cause instanceof ApiError ? cause.message : COPY.sourceDown });
+      setPhase({ kind: "failed", wallet, message: cause instanceof ApiError || cause instanceof WalletError ? cause.message : COPY.sourceDown });
     }
   }
 

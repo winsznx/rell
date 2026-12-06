@@ -25,8 +25,7 @@ import {
   signAndExecuteBytes,
   signingPathOf,
   signTransactionBytes,
-  walletConfigured,
-} from "@/lib/wallet";
+  walletConfigured, WalletError } from "@/lib/wallet";
 import type { SigningPath, WalletSession } from "@/lib/wallet";
 import styles from "./approve-screen.module.css";
 
@@ -184,7 +183,7 @@ function DecisionFlow({ loaded }: { loaded: Loaded }): ReactNode {
       if (isWalletRejection(cause)) return setOverlay({ state: "declined" });
       setOverlay(null);
       if (cause instanceof ApiError && cause.status === 422) return void refresh();
-      setProblem(cause instanceof ApiError ? cause.message : COPY.sourceDown);
+      setProblem(cause instanceof ApiError || cause instanceof WalletError ? cause.message : COPY.sourceDown);
       console.error("Signing flow stopped", cause);
     }
   }
