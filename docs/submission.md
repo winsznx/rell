@@ -41,7 +41,7 @@ TypeScript, pnpm monorepo, `@hiero-ledger/sdk`, the Hedera mirror node, SaucerSw
 | Item | Link |
 |---|---|
 | Repository | https://github.com/winsznx/rell |
-| Live app | https://rell-seven.vercel.app |
+| Live app | https://rell.relaycore.xyz |
 | Demo video | `[fill after upload]` |
 | Audit topic (testnet) | https://hashscan.io/testnet/topic/0.0.11744440 |
 | Swap, 100 SAUCE to HBAR (testnet) | https://hashscan.io/testnet/transaction/0.0.11744099@1796467965.843427169 |

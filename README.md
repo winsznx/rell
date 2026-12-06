@@ -6,7 +6,7 @@ Pending airdrops and open approvals. One agent proposes, a second can veto,
 code holds the limits, you sign, and every decision and refusal lands on the Hedera
 Consensus Service. Rell never holds your key.
 
-Live: https://rell-seven.vercel.app · Audit topic: 0.0.11744440 · Demo: <video link>
+Live: https://rell.relaycore.xyz · Audit topic: 0.0.11744440 · Demo: <video link>
 
 [![CI](https://github.com/winsznx/rell/actions/workflows/ci.yml/badge.svg)](https://github.com/winsznx/rell/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -376,7 +376,7 @@ Stated plainly so you can judge the build.
 - The second price check uses GeckoTerminal on mainnet reads (measured: 0.93% gap for 1,000 SAUCE on 5 December). GeckoTerminal does not index testnet tokens, so on testnet only tokens SaucerSwap reviewed can be sold, and unreviewed ones are refused as `unknown_token`.
 - Wallet connection is not wired in the web app, and HashPack signing has not been run. The test signer (`scripts/ops/drive.ts`) signs the way a wallet does, and the browser-side byte check is not called yet.
 - x402 is not part of this build. Rell does not pay for data. Settling on Hedera mainnet would break the rule that mainnet is read only, and no third party sells this data on testnet.
-- Deployed: web on Vercel (https://rell-seven.vercel.app), backend and worker on a shared Linux host behind HTTPS. See [docs/runbook.md](docs/runbook.md).
+- Deployed: web on Vercel (https://rell.relaycore.xyz), backend and worker on a shared Linux host behind HTTPS. See [docs/runbook.md](docs/runbook.md).
 - Rell's daily limit is enforced by Rell's code and your wallet prompt. The network does not enforce it.
 - Rell cannot promise a token keeps its price between approval and execution. It can only refuse a fill below the shown minimum.
 - It cannot protect against a flaw in SaucerSwap contracts, and it cannot recover money already taken.
