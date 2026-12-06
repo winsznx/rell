@@ -123,15 +123,25 @@ export class WalletError extends Error {
   }
 }
 
-/** Sends the HIP-820 body for the node the server chose, so the signature covers exactly those bytes. */
-export async function signTransactionBytes(accountId: string, bytes: Uint8Array): Promise<string> {
-  const [connector, wc, { Transaction }] = await Promise.all([getConnector(), import("@hashgraph/hedera-wallet-connect"), import("@hiero-ledger/sdk")]);
+/**
+ * Passes the frozen transaction object, the library's supported path, and returns the signed
+ * transaction as base64. The server checks the body is byte-for-byte the one it built.
+ */
+export async function signTransactionBytes(accountId: string, bytes: Uint8Array): Promise<{ signedTransaction: string }> {
+  const [connector, { Transaction }] = await Promise.all([getConnector(), import("@hiero-ledger/sdk")]);
   const transaction = Transaction.fromBytes(bytes);
-  const node = transaction.nodeAccountIds?.[0] ?? null;
-  const body = wc.transactionBodyToBase64String(wc.transactionToTransactionBody(transaction, node));
-  const response: unknown = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: body });
-  if (response instanceof Transaction) throw new WalletError("The wallet returned a transaction instead of a signature.");
-  return signatureMapOf(response);
+  const response: unknown = await connector.signTransaction({ signerAccountId: signerId(accountId), transactionBody: transaction });
+  if (response instanceof Transaction) return { signedTransaction: bytesToBase64(response.toBytes()) };
+  if (response && typeof response === "object" && "toBytes" in response && typeof (response as { toBytes: unknown }).toBytes === "function") {
+    return { signedTransaction: bytesToBase64((response as { toBytes: () => Uint8Array }).toBytes()) };
+  }
+  throw new WalletError("The wallet answered without a signed transaction.");
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
 }
 
 export async function signAndExecuteBytes(accountId: string, bytes: Uint8Array): Promise<void> {

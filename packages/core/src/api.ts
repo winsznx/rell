@@ -74,8 +74,10 @@ export interface BuiltStep {
 }
 
 export interface SignatureRequest {
-  /** Base64 signature map returned by hedera_signTransaction. */
-  signatureMap: string;
+  /** Base64 signature map, when the wallet returns one. */
+  signatureMap?: string;
+  /** Base64 signed transaction, when the wallet signs a Transaction object and returns it. */
+  signedTransaction?: string;
 }
 
 export interface WalletSubmittedRequest {

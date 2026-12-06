@@ -14,7 +14,7 @@ import {
   formatHbar,
 } from "@rell/core";
 import { decisions, hcsRecords, spendLedger, steps as stepsTable } from "@rell/db";
-import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, quoteV1 } from "@rell/hedera";
+import { MirrorClient, type MirrorTransaction, buildStep, hashAccount, publicKeyFromMirror, attachOwnerSignature, quoteV1, signatureMapFromSignedTransaction } from "@rell/hedera";
 import { type StepExpectation, type VerifyContext, decodeTransaction, planFor, verifyTransaction } from "@rell/verify";
 import { and, eq } from "drizzle-orm";
 import type { Hono } from "hono";
@@ -310,7 +310,9 @@ export async function settle(deps: DecisionDeps, owner: SessionOwner, stepId: st
   return { decision, step: stepFromRow(updated), next: next ? { ordinal: step.ordinal + 1, kind: next.kind } : null };
 }
 
-const signatureBody = z.object({ signatureMap: z.string().min(1) });
+const signatureBody = z
+  .object({ signatureMap: z.string().min(1).optional(), signedTransaction: z.string().min(1).optional() })
+  .refine((b) => b.signatureMap !== undefined || b.signedTransaction !== undefined);
 
 export function registerSteps(app: Hono<AppEnv>, deps: DecisionDeps): void {
   const auth = requireOwner(deps.store);
@@ -328,7 +330,17 @@ export function registerSteps(app: Hono<AppEnv>, deps: DecisionDeps): void {
     const parsed = signatureBody.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return apiError(c, 400, "invalid_request", "Missing signature.");
     try {
-      const result = await submitSignedStep(deps, c.get("owner"), c.req.param("id"), parsed.data.signatureMap);
+      let signatureMap = parsed.data.signatureMap ?? "";
+      if (parsed.data.signedTransaction) {
+        const [step] = await deps.store.db.select().from(stepsTable).where(eq(stepsTable.id, c.req.param("id"))).limit(1);
+        const built = step?.bodyBytes ? decodeTransaction(Buffer.from(step.bodyBytes, "base64")).signableNodeBodyBytesList[0]?.signableTransactionBodyBytes : undefined;
+        const extracted = signatureMapFromSignedTransaction(parsed.data.signedTransaction);
+        if (!built || Buffer.compare(Buffer.from(built), Buffer.from(extracted.bodyBytes)) !== 0) {
+          return apiError(c, 422, "tx_mismatch", "The signed transaction didn't match what you saw.");
+        }
+        signatureMap = extracted.signatureMap;
+      }
+      const result = await submitSignedStep(deps, c.get("owner"), c.req.param("id"), signatureMap);
       if ("conflict" in result) return apiError(c, 409, "conflict", result.conflict);
       if ("refused" in result) return apiError(c, 422, result.refused.code, "Refused after signing. Nothing sent.");
       return c.json(result);

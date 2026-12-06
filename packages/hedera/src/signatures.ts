@@ -67,3 +67,17 @@ export function signTransactionLikeWallet(bytes: Uint8Array, key: PrivateKey): s
   if (!only) throw new Error("No body to sign");
   return encodeSignatureMap(key.publicKey, key.sign(only.signableTransactionBodyBytes));
 }
+
+/**
+ * Wallets that sign a Transaction object return the signed transaction, not a signature map.
+ * Extracts the signature map of its single body as base64, and that body, so the caller can
+ * compare the body with the one it built before trusting any signature (AC10.2).
+ */
+export function signatureMapFromSignedTransaction(base64: string): { signatureMap: string; bodyBytes: Uint8Array } {
+  const list = proto.TransactionList.decode(Buffer.from(base64, "base64"));
+  const first = list.transactionList?.[0];
+  if (!first?.signedTransactionBytes) throw new Error("Signed transaction has no body");
+  const signed = proto.SignedTransaction.decode(first.signedTransactionBytes);
+  if (!signed.bodyBytes || !signed.sigMap) throw new Error("Signed transaction has no signatures");
+  return { signatureMap: Buffer.from(proto.SignatureMap.encode(signed.sigMap).finish()).toString("base64"), bodyBytes: signed.bodyBytes };
+}

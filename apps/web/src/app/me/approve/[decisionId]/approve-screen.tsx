@@ -153,13 +153,13 @@ function DecisionFlow({ loaded }: { loaded: Loaded }): ReactNode {
 
     setOverlay({ state: "waiting" });
     if (signingPath === "sign_then_submit") {
-      const signatureMap = await signTransactionBytes(accountId, bytes);
+      const signed = await signTransactionBytes(accountId, bytes);
       if (Date.now() / 1000 > built.validUntil) {
         setOverlay({ state: "timeout" });
         throw new FlowStop();
       }
       setOverlay({ state: "rechecking" });
-      return settle(await submitSignature(built.step.id, { signatureMap }));
+      return settle(await submitSignature(built.step.id, signed));
     }
     await signAndExecuteBytes(accountId, bytes);
     if (built.step.txId === null) throw new Error("Built step has no transaction ID");
