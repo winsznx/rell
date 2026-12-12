@@ -13,7 +13,7 @@
     "verify:audit": "pnpm --filter @rell/scripts exec tsx verify-audit.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.7.5",
+    "@types/node": "^26.6.11",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
