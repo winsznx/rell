@@ -13,7 +13,7 @@
     "worker": "tsx src/worker.ts"
   },
   "dependencies": {
-    "@hiero-ledger/sdk": "2.90.1",
+    "@hiero-ledger/sdk": "2.91.0",
     "@hono/node-server": "^2.1.11",
     "@rell/agents": "workspace:*",
     "@rell/core": "workspace:*",

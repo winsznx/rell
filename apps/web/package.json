@@ -13,7 +13,7 @@
   "dependencies": {
     "@hashgraph/hedera-wallet-connect": "2.1.3",
     "@hiero-ledger/proto": "^2.32.1",
-    "@hiero-ledger/sdk": "2.79.0",
+    "@hiero-ledger/sdk": "2.91.0",
     "@rell/core": "workspace:*",
     "@rell/verify": "workspace:*",
     "@reown/appkit": "^2.0.0",

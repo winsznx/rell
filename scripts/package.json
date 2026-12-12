@@ -6,7 +6,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@hiero-ledger/sdk": "2.90.1",
+    "@hiero-ledger/sdk": "2.91.0",
     "@rell/core": "workspace:*",
     "@rell/hedera": "workspace:*",
     "@rell/verify": "workspace:*",
